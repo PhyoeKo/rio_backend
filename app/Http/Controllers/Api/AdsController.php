@@ -17,6 +17,29 @@ class AdsController extends Controller
     public function index()
     {
         $res = $this->adsService->index();
+        foreach ($res as $ad) {
+            \App\Models\ClickLog::create([
+                'log_type' => 'ad_view',
+                'item_id' => $ad->id,
+                'item_name' => $ad->title ?? 'Untitled Ad',
+                'ip_address' => request()->ip()
+            ]);
+        }
         return resSuccess(new AdsCollection($res));
+    }
+
+    public function clickAd($id)
+    {
+        $ad = \App\Models\Ads::findOrFail($id);
+        $ad->increment('clicks');
+        
+        \App\Models\ClickLog::create([
+            'log_type' => 'ad_click',
+            'item_id' => $ad->id,
+            'item_name' => $ad->title ?? 'Untitled Ad',
+            'ip_address' => request()->ip()
+        ]);
+        
+        return resSuccess(null, 'Click logged successfully.');
     }
 }

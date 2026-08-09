@@ -22,7 +22,7 @@ class ChannelRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image' => 'required|image|mimes:jpg,png,jpeg|max:2048',
+            'image' => ($this->isMethod('POST') ? 'required' : 'nullable') . '|image|mimes:jpg,png,jpeg|max:10240',
             'name' => 'required|string',
             'url' => 'required',
         ];

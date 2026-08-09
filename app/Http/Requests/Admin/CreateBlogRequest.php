@@ -22,7 +22,7 @@ class CreateBlogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image' => 'required|image|mimes:jpg,png,jpeg|max:2048',
+            'image' => 'required|image|mimes:jpg,png,jpeg|max:10240',
             'title' => 'required|string',
             'body' => 'required',
             // 'published_date' => 'required',

@@ -70,42 +70,21 @@
 
     <!-- Blog management -->
     <li class="nav-item {{ active_segment(2, 'blogs') }}">
-      <a class="nav-link" data-toggle="collapse" href="#blog-dropdown" aria-expanded="false" aria-controls="blog-dropdown">
+      <a class="nav-link" href="{{ route('blogs.index') }}">
         <i class="menu-icon fa fa-newspaper-o"></i>
         <span class="menu-title">Manage Blog</span>
-        <i class="menu-arrow"></i>
       </a>
-      <div class="collapse {{ show_segment(2, 'blogs') }}" id="blog-dropdown">
-        <ul class="nav flex-column sub-menu">
-          <li class="nav-item">
-            <a class="nav-link {{ active_path('blogs') }}" href="{{ route('blogs.index') }}">Blog List</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {{ active_path('blogs/create') }}" href="{{ route('blogs.create') }}">Add New Blog</a>
-          </li>
-        </ul>
-      </div>
     </li>
 
     <!-- Channel management -->
     <li class="nav-item {{ active_segment(2, 'channels') }}">
-      <a class="nav-link" data-toggle="collapse" href="#channel-dropdown" aria-expanded="false" aria-controls="channel-dropdown">
+      <a class="nav-link" href="{{ route('channels.index') }}">
         <i class="menu-icon fa fa-globe"></i>
         <span class="menu-title">Manage Channel</span>
-        <i class="menu-arrow"></i>
       </a>
-      <div class="collapse {{ show_segment(2, 'channels') }}" id="channel-dropdown">
-        <ul class="nav flex-column sub-menu">
-          <li class="nav-item">
-            <a class="nav-link {{ active_path('channels') }}" href="{{ route('channels.index') }}">Channel List</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {{ active_path('channels/create') }}" href="{{ route('channels.create') }}">Add New Channel</a>
-          </li>
-        </ul>
-      </div>
     </li>
 
+    {{--
     <!-- League management -->
     <li class="nav-item {{ active_segment(2, 'leagues') }}">
       <a class="nav-link" data-toggle="collapse" href="#league-dropdown" aria-expanded="false" aria-controls="league-dropdown">
@@ -165,32 +144,29 @@
         </ul>
       </div>
     </li>
+    --}}
 
     <li class="nav-item {{ active_segment(2, 'ads') }}">
-      <a class="nav-link" data-toggle="collapse" href="#ads-dropdown" aria-expanded="false" aria-controls="ads-dropdown">
+      <a class="nav-link" href="{{ route('ads.index') }}">
         <i class="menu-icon fa fa-usd"></i>
         <span class="menu-title">Manage Ads</span>
-        <i class="menu-arrow"></i>
       </a>
-      <div class="collapse {{ show_segment(2, 'ads') }}" id="ads-dropdown">
-        <ul class="nav flex-column sub-menu">
-          <li class="nav-item">
-            <a class="nav-link {{ active_path('ads') }}" href="{{ route('ads.index') }}">Ads List</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {{ active_path('ads/create') }}" href="{{ route('ads.create') }}">Add New Image Ads</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {{ active_path('ads/create-video') }}" href="{{ route('ads.createVideo') }}">Add New Video Ads</a>
-          </li>
-        </ul>
-      </div>
     </li>
 
+    {{--
     <li class="nav-item {{ active_path('notification') }}">
       <a class="nav-link" href="{{ route('notification.index') }}">
         <i class="menu-icon fa fa-bell"></i>
         <span class="menu-title">Notification</span>
+      </a>
+    </li>
+    --}}
+
+    <!-- Reports -->
+    <li class="nav-item {{ active_path('reports') }}">
+      <a class="nav-link" href="{{ route('reports.index') }}">
+        <i class="menu-icon fa fa-bar-chart"></i>
+        <span class="menu-title">Reports</span>
       </a>
     </li>
 

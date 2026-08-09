@@ -1,7 +1,87 @@
 @extends('admin.layouts.master')
 
 @section('plugin-css')
-
+<style>
+  .fab-container {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 12px;
+  }
+  .fab-main {
+    width: 56px;
+    height: 56px;
+    background-color: #ffda03;
+    color: #000000;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .fab-container:hover .fab-main {
+    transform: rotate(45deg);
+    background-color: #ffe135;
+  }
+  .fab-options {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .fab-container:hover .fab-options {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .fab-sub {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    background-color: #ffffff;
+    color: #000000 !important;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    font-size: 16px;
+    transition: all 0.2s ease;
+    text-decoration: none !important;
+  }
+  .fab-sub:hover {
+    transform: scale(1.1);
+    background-color: #f5f6fa;
+  }
+  .fab-tooltip {
+    position: absolute;
+    right: 56px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: #ffffff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .fab-sub:hover .fab-tooltip {
+    opacity: 1;
+  }
+</style>
 @endsection
 
 @section ('container')
@@ -51,6 +131,7 @@
                     <th>Video Duration</th>
                     <th>Image</th>
                     <th>Type</th>
+                    <th>Status</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -75,6 +156,12 @@
                       @endif
                     </td>
                     <td>{{ $item->type }}</td>
+                    <td>
+                      <label class="custom-switch">
+                        <input type="checkbox" class="toggle-status" data-id="{{ $item->id }}" {{ $item->status ? 'checked' : '' }}>
+                        <span class="slider"></span>
+                      </label>
+                    </td>
                     <td>
                       <a href="{{ route('ads.edit', $item) }}" class="btn btn-icons btn-light">
                         <span class="fa fa-edit fa-lg text-primary"></span>
@@ -131,6 +218,20 @@
   </div>
   <!-- /.col -->
 </div>
+
+<div class="fab-container">
+  <div class="fab-options">
+    <a href="{{ route('ads.create') }}" class="fab-sub" title="Add Image Ad">
+      <i class="fa fa-picture-o"></i> <span class="fab-tooltip">Image Ad</span>
+    </a>
+    <a href="{{ route('ads.createVideo') }}" class="fab-sub" title="Add Video Ad">
+      <i class="fa fa-video-camera"></i> <span class="fab-tooltip">Video Ad</span>
+    </a>
+  </div>
+  <button class="fab-main" title="Add Ad">
+    <i class="fa fa-plus"></i>
+  </button>
+</div>
 @endsection
 
 @section('plugin-js')
@@ -141,8 +242,28 @@
 
 <script>
   $(function () {
-   
-
+    $('.toggle-status').on('change', function() {
+        var adId = $(this).data('id');
+        var isChecked = $(this).is(':checked');
+        var self = this;
+        
+        $.ajax({
+            url: '{{ url("admin/ads/toggle") }}/' + adId,
+            type: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    console.log('Ad status toggled successfully:', response.status);
+                }
+            },
+            error: function(xhr) {
+                alert('Error toggling ad status. Please try again.');
+                $(self).prop('checked', !isChecked);
+            }
+        });
+    });
   });
 </script>
 @endsection

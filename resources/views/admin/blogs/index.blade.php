@@ -1,7 +1,34 @@
 @extends('admin.layouts.master')
 
 @section('plugin-css')
-
+<style>
+  .btn-float-add {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    width: 56px;
+    height: 56px;
+    background-color: #ffda03;
+    color: #000000 !important;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 9999;
+    font-size: 20px;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-decoration: none !important;
+  }
+  .btn-float-add:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 8px 16px rgba(255, 218, 3, 0.3);
+    background-color: #ffe135;
+  }
+  .btn-float-add:active {
+    transform: scale(0.95) translateY(0);
+  }
+</style>
 @endsection
 
 @section ('container')
@@ -119,6 +146,10 @@
   </div>
   <!-- /.col -->
 </div>
+
+<a href="{{ route('blogs.create') }}" class="btn-float-add" title="Add New Blog">
+  <i class="fa fa-plus"></i>
+</a>
 @endsection
 
 @section('plugin-js')

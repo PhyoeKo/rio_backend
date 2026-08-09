@@ -22,6 +22,7 @@ class Ads extends JsonResource
             'image' => $this->image == null ? $this->image : asset(Storage::url($this->image)),
             'vidoUrl' => $this->video_url == null ? $this->video_url : asset(Storage::url($this->video_url)),
             'videoDuration' => $this->video_duration,
+            'description' => $this->description,
         ];
     }
 }

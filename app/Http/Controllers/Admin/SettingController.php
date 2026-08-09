@@ -62,7 +62,13 @@ class SettingController extends Controller
             'android_under_review' => $data['android_under_review'] ?? $setting->android_under_review,
             'ios_under_review' => $data['ios_under_review'] ?? $setting->ios_under_review,
             'android_force_update' => $data['android_force_update'] ?? $setting->android_force_update,
-            'ios_force_update' => $data['ios_force_update'] ?? $setting->ios_force_update
+            'ios_force_update' => $data['ios_force_update'] ?? $setting->ios_force_update,
+            'btn1_label' => $data['btn1_label'] ?? $setting->btn1_label,
+            'btn1_url' => $data['btn1_url'] ?? $setting->btn1_url,
+            'btn1_enabled' => isset($data['btn1_enabled']) ? (bool)$data['btn1_enabled'] : $setting->btn1_enabled,
+            'btn2_label' => $data['btn2_label'] ?? $setting->btn2_label,
+            'btn2_url' => $data['btn2_url'] ?? $setting->btn2_url,
+            'btn2_enabled' => isset($data['btn2_enabled']) ? (bool)$data['btn2_enabled'] : $setting->btn2_enabled,
         ]);
 
         return redirect()->route('setting.index');

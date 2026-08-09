@@ -21,5 +21,8 @@ use App\Http\Middleware\Authorize;
     Route::get('setting', [SettingController::class, 'index']);
     Route::post('device-token', [DeviceController::class, 'store']);
     Route::get('ads', [AdsController::class, 'index']);
+    Route::post('ads/{id}/click', [AdsController::class, 'clickAd']);
+    Route::post('banners/{id}/click', [HomeController::class, 'clickBanner']);
     Route::get('live-channel', [ChannelController::class, 'index']);
+    Route::post('channels/{id}/click', [ChannelController::class, 'clickChannel']);
 // });

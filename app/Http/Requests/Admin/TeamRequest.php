@@ -23,7 +23,7 @@ class TeamRequest extends FormRequest
     {
         return [
             'name' => 'required|string',
-            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:10240',
             'league_id' => 'required'
         ];
     }

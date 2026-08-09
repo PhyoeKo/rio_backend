@@ -14,7 +14,7 @@ class AdsRepository extends BaseRepository
 
     public function index()
     {
-       $res = $this->getPaginated();
+       $res = $this->model->where('status', true)->paginate(config('enums.perPage'));
        return $res;
     }
 }

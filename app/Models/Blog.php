@@ -17,6 +17,7 @@ class Blog extends Model
 
     public function getDateAttribute()
     {
-        return $this->created_at->format('l d M, Y');
+        $date = $this->published_date ? date_create($this->published_date) : $this->created_at;
+        return $date ? $date->format('l d M, Y') : '';
     }
 }

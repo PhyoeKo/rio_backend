@@ -46,6 +46,7 @@ Route::prefix(config('app.admin_prefix'))->group(function ()
 		Route::resource('banners', BannerController::class);
 		Route::get('blogs/noti/{id}', [BlogController::class, 'sendNoti'])->name('blogs.noti');
 		Route::resource('blogs', BlogController::class);
+		Route::post('channels/toggle/{id}', [ChannelController::class, 'toggleStatus'])->name('channels.toggle');
 		Route::resource('channels', ChannelController::class);
 		Route::resource('leagues', LeagueController::class);
 		Route::resource('teams', TeamController::class);
@@ -58,7 +59,10 @@ Route::prefix(config('app.admin_prefix'))->group(function ()
 		Route::get('notification', [NotiController::class, 'index'])->name('notification.index');
 		Route::post('notification/send', [NotiController::class, 'sendCustomNoti'])->name('notification.send');
 		Route::get('ads/create-video', [AdsController::class, 'createVideo'])->name('ads.createVideo');
+		Route::post('ads/toggle/{id}', [AdsController::class, 'toggleStatus'])->name('ads.toggle');
 		Route::resource('ads', AdsController::class);
+		Route::get('reports', [App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+		Route::get('reports/export', [App\Http\Controllers\Admin\ReportController::class, 'exportExcel'])->name('reports.export');
 	});
 
 });

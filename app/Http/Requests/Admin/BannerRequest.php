@@ -23,7 +23,7 @@ class BannerRequest extends FormRequest
     {
         return [
             'type' => 'required',
-            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:10240',
             'title' => 'nullable',
             'description' => 'nullable',
             'football_match_id' => 'nullable'

@@ -14,7 +14,6 @@ class ChannelRepository extends BaseRepository
 
     public function index()
     {
-       $res = $this->getAll();
-       return $res;
+       return $this->model->where('status', 1)->orderBy('id', 'DESC')->get();
     }
 }

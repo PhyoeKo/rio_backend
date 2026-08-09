@@ -23,9 +23,11 @@ class UpdateAdsRequest extends FormRequest
     {
         return [
             'type' => 'required',
-            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:10240',
             'video_url' => 'nullable|file|mimetypes:video/mp4',
-            'video_duration' => 'nullable'
+            'video_duration' => 'nullable',
+            'status' => 'nullable',
+            'description' => 'nullable'
         ];
     }
 }

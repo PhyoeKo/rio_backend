@@ -16,7 +16,31 @@ class HomeController extends Controller
 
     public function index()
     {
+        try {
+            \App\Models\VisitLog::firstOrCreate([
+                'ip_address' => request()->ip(),
+                'visit_date' => now()->toDateString()
+            ]);
+        } catch (\Exception $e) {
+            // Silence unique index duplicate constraint conflicts
+        }
+
         $res = $this->homeService->index();
         return resSuccess($res);
+    }
+
+    public function clickBanner($id)
+    {
+        $banner = \App\Models\Banner::findOrFail($id);
+        $banner->increment('clicks');
+        
+        \App\Models\ClickLog::create([
+            'log_type' => 'banner_click',
+            'item_id' => $banner->id,
+            'item_name' => $banner->name ?? 'Untitled Banner',
+            'ip_address' => request()->ip()
+        ]);
+        
+        return resSuccess(null, 'Click logged successfully.');
     }
 }

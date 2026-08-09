@@ -18,8 +18,8 @@
           <span class="badge badge-primary ml-1">New</span>
         </a>
       </li> --}}
-      <li class="nav-item active">
-        <a href="#" class="nav-link">
+      <li class="nav-item {{ active_path('reports') }}">
+        <a href="{{ route('reports.index') }}" class="nav-link">
           <i class="mdi mdi-elevation-rise"></i>Reports</a>
       </li>
       {{-- <li class="nav-item">

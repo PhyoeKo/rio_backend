@@ -33,6 +33,14 @@ class GameController extends Controller
     
     public function show($id)
     {
+        if (str_starts_with($id, 'v7-')) {
+            $match = $this->gameService->showHtayMatch($id);
+            if (!$match) {
+                return resNotFound();
+            }
+            return resSuccess($match);
+        }
+
         $res = $this->gameService->show($id);
         if(!$res) {
             return resNotFound();

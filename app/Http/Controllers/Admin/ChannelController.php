@@ -86,4 +86,16 @@ class ChannelController extends Controller
 
         return redirect()->route('channels.index');
     }
+
+    public function toggleStatus($id)
+    {
+        $channel = Channel::findOrFail($id);
+        $channel->status = !$channel->status;
+        $channel->save();
+
+        return response()->json([
+            'success' => true,
+            'status' => $channel->status
+        ]);
+    }
 }

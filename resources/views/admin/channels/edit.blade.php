@@ -34,12 +34,32 @@
               <fieldset>
 
                 <div class="row justify-content-md-center">
-                  <div class="col col-md-3">
+                  <div class="col col-md-6 col-lg-5">
                     <!-- image -->
-                    <div class="form-group">
-                      <img src="{{ Storage::url($channel->image) }}" class="avatar img img-thumbnail" alt="avatar">
-                      <h6>Select Cover Image...</h6>
-                      <input type="file" name="image" class="image-upload" accept=".png, .jpg, .jpeg" />
+                    <div class="form-group text-center">
+                      <div class="channel-card-yt-preview-container">
+                        <!-- Preview Card -->
+                        <div class="channel-card-yt" style="width: 100%; max-width: 320px; margin: 0 auto; text-align: left; pointer-events: none; background: #0b0c10; padding: 12px; border-radius: 12px; border: 1px solid #212631; box-shadow: rgba(0, 0, 0, 0.5) 0 8px 24px -4px;">
+                          <div class="channel-thumbnail-wrapper-yt" style="position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background-color: #000; display: flex; align-items: center; justify-content: center; border: 1px solid #212631;">
+                            <img src="{{ Storage::url($channel->image) }}" class="avatar-preview-image" style="width: 100%; height: 100%; object-fit: cover;" alt="avatar">
+                            <div class="channel-live-badge-yt" style="position: absolute; top: 12px; left: 12px; background-color: #ff3366; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px;">LIVE</div>
+                          </div>
+                          
+                          <div class="channel-details-yt" style="display: flex; gap: 12px; padding: 12px 4px 8px 4px;">
+                            <img src="{{ Storage::url($channel->image) }}" class="avatar-preview-avatar" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid #212631;" />
+                            <div class="channel-meta-yt" style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0;">
+                              <div class="channel-title-yt-preview" style="font-size: 14px; font-weight: 600; color: #f5f6fa; line-height: 1.35; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Inter', sans-serif;">{{ $channel->name }} - Live Sports Stream</div>
+                              <div class="channel-owner-yt" style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #8f96a3; margin-bottom: 2px; font-family: 'Inter', sans-serif;">
+                                <span class="channel-owner-yt-preview">{{ $channel->name }}</span>
+                                <span class="channel-verify-badge-yt" style="display: inline-flex; align-items: center; justify-content: center; background-color: #8f96a3; color: #0b0c10; width: 12px; height: 12px; border-radius: 50%; font-size: 8px; font-weight: 900;">✓</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <h6 class="mt-3">Select Cover Image...</h6>
+                      <p class="text-muted small">Recommended aspect ratio: <strong>16:9</strong> (e.g. <code>1280 x 720 px</code>). Max size: <strong>10 MB</strong>.</p>
+                      <input type="file" name="image" class="image-upload-preview" accept=".png, .jpg, .jpeg" style="margin: 10px auto;" />
                         @if($errors->has('image'))
                           <label class="error mt-2 text-danger">{{ $errors->first('image') }}</label>
                         @endif
@@ -81,3 +101,32 @@
 </div>
 <!-- /.row -->
 @endsection
+
+@section('custom-js')
+<script>
+  $(function() {
+    // Real-time text update
+    $('#name').on('input', function() {
+      var val = $(this).val() || '{{ $channel->name }}';
+      $('.channel-title-yt-preview').text(val + ' - Live Sports Stream');
+      $('.channel-owner-yt-preview').text(val);
+    });
+
+    // Real-time image preview
+    var readURL = function(input) {
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          $('.avatar-preview-image').attr('src', e.target.result);
+          $('.avatar-preview-avatar').attr('src', e.target.result);
+        }
+        reader.readAsDataURL(input.files[0]);
+      }
+    };
+
+    $('.image-upload-preview').on('change', function() {
+      readURL(this);
+    });
+  });
+</script>
+@stop

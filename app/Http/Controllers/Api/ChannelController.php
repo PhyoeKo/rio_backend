@@ -19,4 +19,18 @@ class ChannelController extends Controller
         $res = $this->channel->index();
         return resSuccess(new ChannelCollection($res));
     }
+
+    public function clickChannel($id)
+    {
+        $channel = \App\Models\Channel::findOrFail($id);
+        
+        \App\Models\ClickLog::create([
+            'log_type' => 'channel_click',
+            'item_id' => $channel->id,
+            'item_name' => $channel->name ?? 'Untitled Channel',
+            'ip_address' => request()->ip()
+        ]);
+        
+        return resSuccess(null, 'Click logged successfully.');
+    }
 }

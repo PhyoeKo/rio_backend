@@ -16,13 +16,13 @@ class BlogNoPaginate extends JsonResource
      */
     public function toArray($request)
     {
-        $date = date_create($this->published_date);
+        $date = $this->published_date ? date_create($this->published_date) : $this->created_at;
         return [
             'id' => $this->id,
             'image' => asset(Storage::url($this->image)),
             'title' => $this->title,
             'body' => $this->body,
-            'publishedDate' => date_format($date, 'l d M, Y')
+            'publishedDate' => $date ? $date->format('l d M, Y') : ''
         ];
     }
 }

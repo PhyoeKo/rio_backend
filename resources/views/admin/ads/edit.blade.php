@@ -74,6 +74,25 @@
                   @endcomponent
                 @endif
 
+                <div class="form-group">
+                  <label style="font-weight: 600;">Description</label>
+                  <textarea id="summernote" name="description" class="form-control">{{ old('description', $ads->description) }}</textarea>
+                  @if($errors->has('description'))
+                    <label class="error mt-2 text-danger">{{ $errors->first('description') }}</label>
+                  @endif
+                </div>
+
+                <div class="form-group mb-4">
+                  <label style="display: block; font-weight: 600; margin-bottom: 8px;">Ad Status</label>
+                  <div class="d-flex align-items-center">
+                    <label class="custom-switch" style="margin-right: 12px;">
+                      <input type="checkbox" name="status" {{ $ads->status ? 'checked' : '' }} value="1">
+                      <span class="slider"></span>
+                    </label>
+                    <span style="font-size: 14px; color: #64748b;">Show this advertisement in the end user app</span>
+                  </div>
+                </div>
+
                 <input class="btn btn-success" type="submit" value="Save"> 
               </fieldset>
             </form>
