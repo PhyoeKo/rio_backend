@@ -23,7 +23,7 @@
     <!-- End Layout styles -->
     <link rel="stylesheet" href="{{ asset('assets/css/my.css') }}">
     <link rel="shortcut icon" href="{{ asset('assets/images/logo.png') }}" /> </head>
-    <title>FIB Sports</title>
+    <title>90Mins Sport</title>
 </head>
 <body class="body">
     <img src="{{ asset('assets/images/bg-t.svg') }}" alt="" class="bg-t">
