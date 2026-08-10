@@ -40,6 +40,16 @@
     align-items: center;
 }
 
+.user-wrapper img, .user-wrapper .avatar-lg {
+    width: auto !important;
+    max-width: 100% !important;
+    height: 56px !important;
+    max-height: 56px !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
 .review {
     display: flex;
     align-items: center;
