@@ -189,10 +189,10 @@
             datasets: [{
                 label: 'Unique Visits',
                 data: {!! json_encode($visitCounts) !!},
-                backgroundColor: 'rgba(255, 218, 3, 0.08)',
-                borderColor: '#ffda03',
+                backgroundColor: 'rgba(17, 78, 159, 0.08)',
+                borderColor: '#114e9f',
                 borderWidth: 3,
-                pointBackgroundColor: '#ffda03',
+                pointBackgroundColor: '#114e9f',
                 pointBorderColor: '#fff',
                 pointBorderWidth: 2,
                 pointRadius: 5,
