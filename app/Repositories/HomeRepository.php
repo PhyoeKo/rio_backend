@@ -60,11 +60,11 @@ class HomeRepository
     {
         $matches = [];
         try {
-            \Log::info('Htay API: Fetching live matches list from https://htayapi.com/football/v7/live');
+            \Log::info('Htay API: Fetching live matches list from https://htayapi.com/football/unified/live');
             $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'X-HtayApi-Key' => 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
                 'X-HtayApi-Platform' => 'server',
-            ])->timeout(5)->get('https://htayapi.com/football/v7/live');
+            ])->timeout(5)->get('https://htayapi.com/football/unified/live');
 
             if ($response->successful()) {
                 $rawMatches = $response->json()['matches'] ?? [];
@@ -194,11 +194,11 @@ class HomeRepository
     {
         $matches = [];
         try {
-            \Log::info('Htay API: Fetching upcoming matches list from https://htayapi.com/football/v7/comingsoon');
+            \Log::info('Htay API: Fetching upcoming matches list from https://htayapi.com/football/unified/comingsoon');
             $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'X-HtayApi-Key' => 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
                 'X-HtayApi-Platform' => 'web',
-            ])->timeout(5)->get('https://htayapi.com/football/v7/comingsoon');
+            ])->timeout(5)->get('https://htayapi.com/football/unified/comingsoon');
 
             if ($response->successful()) {
                 $rawMatches = $response->json()['matches'] ?? [];
