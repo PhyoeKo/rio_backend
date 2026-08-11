@@ -161,7 +161,8 @@
 }
 
 .setting-input {
-    width: 200px;
+    width: 100%;
+    max-width: 500px;
 }
 
 .nav-tabs .nav-item .active {
