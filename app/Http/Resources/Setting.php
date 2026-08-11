@@ -27,6 +27,7 @@ class Setting extends JsonResource
                 'versionName' => $this->ios_version_name,
                 'isForceUpdate' => $this->ios_force_update,
             ],
+            'htayApiKey' => $this->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
         ];
     }
 }
