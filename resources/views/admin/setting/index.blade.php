@@ -111,6 +111,18 @@
                                     </div>
                                 </div>
                             </div>
+                          <!-- Htay API -->
+                          <div class="col-12 mb-4 mt-4">
+                            <h5 class="font-weight-bold">Htay API Configuration</h5>
+                            <hr style="border-top: 1px solid #4f5b73;"/>
+                            <div class="row review mt-3">
+                                <div class="col-2">
+                                    Htay API Key
+                                </div>
+                                <div class="col-10 setting-radio-layout">
+                                    <input type="text" class="form-control setting-input" name="htay_api_key" value="{{ $data->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4' }}" required>
+                                </div>
+                            </div>
                           </div>
                       </div>
                   </fieldset>

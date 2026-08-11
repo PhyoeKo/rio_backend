@@ -69,6 +69,7 @@ class SettingController extends Controller
             'btn2_label' => $data['btn2_label'] ?? $setting->btn2_label,
             'btn2_url' => $data['btn2_url'] ?? $setting->btn2_url,
             'btn2_enabled' => isset($data['btn2_enabled']) ? (bool)$data['btn2_enabled'] : $setting->btn2_enabled,
+            'htay_api_key' => $data['htay_api_key'] ?? $setting->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
         ]);
 
         return redirect()->route('setting.index');
