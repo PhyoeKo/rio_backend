@@ -21,7 +21,7 @@ class AdsController extends Controller
             \App\Models\ClickLog::create([
                 'log_type' => 'ad_view',
                 'item_id' => $ad->id,
-                'item_name' => $ad->title ?? 'Untitled Ad',
+                'item_name' => $ad->title ?? 'Entry Ads',
                 'ip_address' => request()->ip()
             ]);
         }
@@ -36,7 +36,7 @@ class AdsController extends Controller
         \App\Models\ClickLog::create([
             'log_type' => 'ad_click',
             'item_id' => $ad->id,
-            'item_name' => $ad->title ?? 'Untitled Ad',
+            'item_name' => $ad->title ?? 'Entry Ads',
             'ip_address' => request()->ip()
         ]);
         
