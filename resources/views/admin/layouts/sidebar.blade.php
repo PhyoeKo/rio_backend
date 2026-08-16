@@ -76,6 +76,14 @@
       </a>
     </li>
 
+    <!-- Blog Categories management -->
+    <li class="nav-item {{ active_segment(2, 'blog-categories') }}">
+      <a class="nav-link" href="{{ route('blog-categories.index') }}">
+        <i class="menu-icon fa fa-tags"></i>
+        <span class="menu-title">Blog Categories</span>
+      </a>
+    </li>
+
     <!-- Channel management -->
     <li class="nav-item {{ active_segment(2, 'channels') }}">
       <a class="nav-link" href="{{ route('channels.index') }}">

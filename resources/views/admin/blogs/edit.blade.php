@@ -59,9 +59,10 @@
 
                 <div class="form-group">
                   <label>Category *</label>
-                  <select name="category" class="form-control" required>
-                    <option value="daily_news" {{ $blog->category == 'daily_news' ? 'selected' : '' }}>နေ့စဉ်သတင်း</option>
-                    <option value="translated_articles" {{ $blog->category == 'translated_articles' ? 'selected' : '' }}>ဘာသာပြန်ဆောင်းပါးများ</option>
+                  <select name="blog_category_id" class="form-control" required>
+                    @foreach($categories as $category)
+                      <option value="{{ $category->id }}" {{ $blog->blog_category_id == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                    @endforeach
                   </select>
                 </div>
 
