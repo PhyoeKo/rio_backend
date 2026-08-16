@@ -50,7 +50,7 @@ class HomeRepository
         $htayData = $this->fetchHtayMatchesCached();
 
         $data = [
-            'htayApiKey' => $setting->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
+            'htayApiKey' => !empty($setting->htay_api_key) ? $setting->htay_api_key : 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
             'banners' => new BannerCollection($banners),
             'leagues' => new LeagueCollection($leagues),
             'nowPlayingMatches' => $htayData['live'],
@@ -97,7 +97,7 @@ class HomeRepository
         $setting = Cache::remember('home_setting', 300, function () {
             return \App\Models\Setting::first();
         });
-        $apiKey = $setting->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4';
+        $apiKey = !empty($setting->htay_api_key) ? $setting->htay_api_key : 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4';
 
         $liveMatches = [];
         $upcomingMatches = [];
