@@ -10,6 +10,8 @@ class Blog extends Model
     use HasFactory;
     protected $guarded = [];
 
+
+
     public function scopeFilter($query, $filter) 
     {
         $filter->apply($query);    

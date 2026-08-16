@@ -72,6 +72,7 @@
                     <th>#</th>
                     <th>Image</th>
                     <th>Title</th>
+                    <th>Category</th>
                     <th>Date</th>
                     <th>Action</th>
                   </tr>
@@ -86,6 +87,7 @@
                       </div>
                     </td>
                     <td>{{ $item->title }}</td>
+                    <td>{{ $item->category == 'daily_news' ? 'နေ့စဉ်သတင်း' : ($item->category == 'translated_articles' ? 'ဘာသာပြန်ဆောင်းပါးများ' : 'နေ့စဉ်သတင်း') }}</td>
                     <td>{{ $item->date }}</td>
                     <td>
                       <a href="{{ route('blogs.show', $item) }}" class="btn btn-icons btn-light">
