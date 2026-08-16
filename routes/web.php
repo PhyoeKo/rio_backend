@@ -46,6 +46,7 @@ Route::prefix(config('app.admin_prefix'))->group(function ()
 		Route::resource('banners', BannerController::class);
 		Route::get('blogs/noti/{id}', [BlogController::class, 'sendNoti'])->name('blogs.noti');
 		Route::resource('blogs', BlogController::class);
+		Route::resource('blog-categories', App\Http\Controllers\Admin\BlogCategoryController::class);
 		Route::post('channels/toggle/{id}', [ChannelController::class, 'toggleStatus'])->name('channels.toggle');
 		Route::resource('channels', ChannelController::class);
 		Route::resource('leagues', LeagueController::class);

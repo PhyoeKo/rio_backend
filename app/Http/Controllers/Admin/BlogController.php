@@ -30,7 +30,8 @@ class BlogController extends Controller
      */
     public function create()
     {
-        return view('admin.blogs.create');
+        $categories = \App\Models\BlogCategory::all();
+        return view('admin.blogs.create', compact('categories'));
     }
 
     /**
@@ -59,7 +60,8 @@ class BlogController extends Controller
      */
     public function edit(Blog $blog)
     {
-        return view('admin.blogs.edit',compact('blog'));
+        $categories = \App\Models\BlogCategory::all();
+        return view('admin.blogs.edit', compact('blog', 'categories'));
     }
 
     /**

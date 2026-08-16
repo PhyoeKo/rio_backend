@@ -18,11 +18,11 @@ class BlogRepository extends BaseRepository
        return $res;
     }
 
-    public function getByCategoryPaginated($category = null)
+    public function getByCategoryPaginated($categoryId = null)
     {
         $query = $this->model->orderBy('id', 'DESC');
-        if ($category) {
-            $query->where('category', $category);
+        if ($categoryId) {
+            $query->where('blog_category_id', $categoryId);
         }
         return $query->paginate(config('enums.itemPerPage'));
     }
