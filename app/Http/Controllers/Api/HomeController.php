@@ -37,7 +37,7 @@ class HomeController extends Controller
         \App\Models\ClickLog::create([
             'log_type' => 'banner_click',
             'item_id' => $banner->id,
-            'item_name' => $banner->name ?? 'Untitled Banner',
+            'item_name' => $banner->name ?? 'Leaderboard Ads',
             'ip_address' => request()->ip()
         ]);
         
