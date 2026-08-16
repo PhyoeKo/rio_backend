@@ -24,6 +24,7 @@ class UpdateBlogRequest extends FormRequest
         return [
             'image' => 'nullable|image|mimes:jpg,png,jpeg|max:10240',
             'title' => 'required|string',
+            'category' => 'required|in:daily_news,translated_articles',
             'body' => 'required',
             // 'published_date' => 'required',
             // 'author_name' => 'required'

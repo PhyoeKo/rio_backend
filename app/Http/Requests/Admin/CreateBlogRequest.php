@@ -24,6 +24,7 @@ class CreateBlogRequest extends FormRequest
         return [
             'image' => 'required|image|mimes:jpg,png,jpeg|max:10240',
             'title' => 'required|string',
+            'category' => 'required|in:daily_news,translated_articles',
             'body' => 'required',
             // 'published_date' => 'required',
             // 'author_name' => 'required'

@@ -57,6 +57,14 @@
                 @endcomponent
 
                 <div class="form-group">
+                  <label>Category *</label>
+                  <select name="category" class="form-control" required>
+                    <option value="daily_news">နေ့စဉ်သတင်း</option>
+                    <option value="translated_articles">ဘာသာပြန်ဆောင်းပါးများ</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
                   <label>Body Description *</label>
                   <textarea class="form-control" id="summernote" name="body" style="border: none;" required></textarea>
                 </div>
