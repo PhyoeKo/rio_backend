@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/demo_1/style.css') }}">
     <!-- End Layout styles -->
     <link rel="stylesheet" href="{{ asset('assets/css/my.css') }}">
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo.png') }}" /> </head>
+    <link rel="shortcut icon" href="{{ asset('assets/images/fib-logo-admin.png') }}" /> </head>
     <title>FIB Sports</title>
 </head>
 <body class="body">
@@ -36,7 +36,7 @@
                         <img src="{{ asset('assets/images/menu.svg') }}" alt="">
                     </div>
                     <div>
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="" width="80" height="80">
+                        <img src="{{ asset('assets/images/fib-logo-admin.png') }}" alt="" width="80" height="80">
                     </div>
                 </div>
                 <div class="d-flex justify-content-between mt-4">
