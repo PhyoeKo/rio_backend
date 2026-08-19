@@ -25,13 +25,16 @@ class GameService
 
     public function showHtayMatch($id)
     {
+        $setting = \App\Models\Setting::first();
+        $apiKey = $setting->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4';
+
         // 1. Try to find in Live matches
         try {
-            \Log::info('Htay API: Fetching target match details for ID ' . $id . ' from https://htayapi.com/football/v7/live');
+            \Log::info('Htay API: Fetching target match details for ID ' . $id . ' from https://htayapi.com/football/unified/live');
             $response = \Illuminate\Support\Facades\Http::withHeaders([
-                'X-HtayApi-Key' => 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
+                'X-HtayApi-Key' => $apiKey,
                 'X-HtayApi-Platform' => 'server',
-            ])->timeout(5)->get('https://htayapi.com/football/v7/live');
+            ])->timeout(5)->get('https://htayapi.com/football/unified/live');
 
             if ($response->successful()) {
                 $rawMatches = $response->json()['matches'] ?? [];
@@ -47,11 +50,11 @@ class GameService
 
         // 2. Try to find in Coming Soon matches
         try {
-            \Log::info('Htay API: Fetching target match details for ID ' . $id . ' from https://htayapi.com/football/v7/comingsoon');
+            \Log::info('Htay API: Fetching target match details for ID ' . $id . ' from https://htayapi.com/football/unified/comingsoon');
             $response = \Illuminate\Support\Facades\Http::withHeaders([
-                'X-HtayApi-Key' => 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
+                'X-HtayApi-Key' => $apiKey,
                 'X-HtayApi-Platform' => 'web',
-            ])->timeout(5)->get('https://htayapi.com/football/v7/comingsoon');
+            ])->timeout(5)->get('https://htayapi.com/football/unified/comingsoon');
 
             if ($response->successful()) {
                 $rawMatches = $response->json()['matches'] ?? [];

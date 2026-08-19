@@ -81,7 +81,7 @@
                                     Label
                                 </div>
                                 <div class="col-10 setting-radio-layout">
-                                    <input type="text" class="form-control setting-input" name="btn2_label" value="{{ $data->btn2_label ?? 'မုန့်ဖိုးပေးရန်' }}" required>
+                                    <input type="text" class="form-control setting-input" name="btn2_label" value="{{ $data->btn2_label ?? 'မုန့်ဖိုးပေးရန်' }}" required>
                                 </div>
                             </div>
                             <div class="row review mt-3">
@@ -109,6 +109,62 @@
                                             Inactive
                                         </label>
                                     </div>
+                                </div>
+                            </div>
+                          </div>
+
+                          <!-- Button 3 (Telegram) -->
+                          <div class="col-12 mb-2 mt-4">
+                            <h5 class="font-weight-bold">Button 3 Configuration (Telegram)</h5>
+                            <hr style="border-top: 1px solid #4f5b73;"/>
+                            <div class="row review mt-3">
+                                <div class="col-2">
+                                    Label
+                                </div>
+                                <div class="col-10 setting-radio-layout">
+                                    <input type="text" class="form-control setting-input" name="btn3_label" value="{{ $data->btn3_label ?? 'Telegram' }}" required>
+                                </div>
+                            </div>
+                            <div class="row review mt-3">
+                                <div class="col-2">
+                                    Telegram ID
+                                </div>
+                                <div class="col-10 setting-radio-layout">
+                                    <input type="text" class="form-control setting-input" name="btn3_telegram_id" value="{{ $data->btn3_telegram_id ?? '' }}" placeholder="e.g. fibsports or +959123456789">
+                                    <small class="form-text text-muted mt-1">Enter Telegram username (without @) or phone number. This will open as t.me/username</small>
+                                </div>
+                            </div>
+                            <div class="row review mt-3">
+                                <div class="col-2">
+                                    Status
+                                </div>
+                                <div class="col-10 setting-radio-layout">
+                                    <div class="form-check">
+                                        <label class="form-check-label">
+                                            <input type="radio" class="form-check-input" name="btn3_enabled" id="btn3_enabled_on" value="1" @if($data->btn3_enabled ?? false) checked @endif>
+                                            Active
+                                        </label>
+                                    </div>
+                                    <div class="form-check ml-3">
+                                        <label class="form-check-label">
+                                            <input type="radio" class="form-check-input" name="btn3_enabled" id="btn3_enabled_off" value="0" @if(!($data->btn3_enabled ?? false)) checked @endif>
+                                            Inactive
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                          </div>
+
+                          <!-- Htay API -->
+                          <div class="col-12 mb-4 mt-4">
+                            <h5 class="font-weight-bold">Htay API Configuration</h5>
+                            <hr style="border-top: 1px solid #4f5b73;"/>
+                            <div class="row review mt-3">
+                                <div class="col-2">
+                                    Htay API Key
+                                </div>
+                                <div class="col-10 setting-radio-layout">
+                                    <input type="text" class="form-control setting-input" name="htay_api_key" value="{{ $data->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4' }}" required>
                                 </div>
                             </div>
                           </div>

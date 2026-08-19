@@ -11,9 +11,9 @@ class BlogService
         $this->blogRepo = $blogRepo;
     }
 
-    public function index()
+    public function index($categoryId = null)
     {
-        $res = $this->blogRepo->index();
+        $res = $this->blogRepo->getByCategoryPaginated($categoryId);
         return $res;
     }
 

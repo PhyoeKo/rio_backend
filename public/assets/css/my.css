@@ -40,6 +40,16 @@
     align-items: center;
 }
 
+.user-wrapper img, .user-wrapper .avatar-lg {
+    width: auto !important;
+    max-width: 100% !important;
+    height: 56px !important;
+    max-height: 56px !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
 .review {
     display: flex;
     align-items: center;
@@ -50,38 +60,38 @@
 }
 
 .btn-success, .btn-success:hover, .btn-success:focus, .btn-success:active, .btn-success.active {
-    background-color: #ffda03 !important;
-    border-color: #ffda03 !important;
-    color: #000000 !important;
+    background-color: #114e9f !important;
+    border-color: #114e9f !important;
+    color: #ffffff !important;
 }
 
 .bg-success, .table thead tr.bg-success th, .table thead th {
-    background-color: #ffd300 !important;
-    border-color: #ffda03 !important;
-    color: #000000 !important;
+    background-color: #114e9f !important;
+    border-color: #114e9f !important;
+    color: #ffffff !important;
 }
 
 .navbar.default-layout {
-    background: linear-gradient(120deg, #ffda03, #ffda03, #ffe342) !important;
+    background: linear-gradient(120deg, #05346b, #114e9f) !important;
 }
 .navbar.default-layout .navbar-menu-wrapper .navbar-nav .nav-link,
 .navbar.default-layout .navbar-menu-wrapper .navbar-toggler,
 .navbar.default-layout .navbar-menu-wrapper .navbar-nav .nav-link i,
 .navbar.default-layout .navbar-menu-wrapper .navbar-toggler i,
 .navbar.default-layout .navbar-menu-wrapper .navbar-toggler span {
-    color: #000000 !important;
+    color: #ffffff !important;
 }
 
 .pagination .active .page-link {
-    background-color: #ffda03 !important;
-    border-color: #ffda03 !important;
-    color: #000000 !important;
+    background-color: #114e9f !important;
+    border-color: #114e9f !important;
+    color: #ffffff !important;
 }
 
 .pagination .page-link:hover {
-    background-color: #ffda03 !important;
-    border-color: #ffda03 !important;
-    color: #000000 !important;
+    background-color: #114e9f !important;
+    border-color: #114e9f !important;
+    color: #ffffff !important;
 }
 
 .body {
@@ -161,7 +171,8 @@
 }
 
 .setting-input {
-    width: 200px;
+    width: 100%;
+    max-width: 500px;
 }
 
 .nav-tabs .nav-item .active {
@@ -184,8 +195,8 @@ body, html, .content-wrapper, .sidebar, .navbar {
 
 .quick-action-card:hover {
     transform: translateY(-5px) !important;
-    border-color: #ffda03 !important;
-    box-shadow: 0 12px 24px rgba(255, 218, 3, 0.12) !important;
+    border-color: #114e9f !important;
+    box-shadow: 0 12px 24px rgba(17, 78, 159, 0.12) !important;
 }
 
 .quick-action-card i {
@@ -215,8 +226,8 @@ body, html, .content-wrapper, .sidebar, .navbar {
 }
 
 .form-control:focus, input:focus, select:focus, textarea:focus {
-    border-color: #ffda03 !important;
-    box-shadow: 0 0 0 3px rgba(255, 218, 3, 0.15) !important;
+    border-color: #114e9f !important;
+    box-shadow: 0 0 0 3px rgba(17, 78, 159, 0.15) !important;
     outline: none !important;
 }
 
@@ -244,7 +255,7 @@ body, html, .content-wrapper, .sidebar, .navbar {
     text-transform: uppercase !important;
     font-size: 11px !important;
     letter-spacing: 0.05em !important;
-    color: #64748b !important;
+    color: #ffffff !important;
     padding: 12px 16px !important;
 }
 
@@ -296,15 +307,15 @@ body, html, .content-wrapper, .sidebar, .navbar {
 }
 
 .btn-primary {
-    background-color: #ffda03 !important;
-    border-color: #ffda03 !important;
-    color: #000000 !important;
+    background-color: #114e9f !important;
+    border-color: #114e9f !important;
+    color: #ffffff !important;
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    background-color: #ffe342 !important;
-    border-color: #ffe342 !important;
-    color: #000000 !important;
+    background-color: #05346b !important;
+    border-color: #05346b !important;
+    color: #ffffff !important;
 }
 
 .btn-danger {
@@ -358,16 +369,16 @@ body, html, .content-wrapper, .sidebar, .navbar {
 }
 
 .custom-switch input:checked + .slider {
-    background-color: #ffda03;
+    background-color: #114e9f;
 }
 
 /* Sidebar active item theme styling override */
 .sidebar .nav .nav-item.active {
-    border-left: 4px solid #ffda03;
+    border-left: 4px solid #114e9f;
 }
 .sidebar .nav .nav-item.active > .nav-link {
-    color: #cc9600 !important;
-    background-color: rgba(255, 218, 3, 0.08) !important;
+    color: #114e9f !important;
+    background-color: rgba(17, 78, 159, 0.08) !important;
 }
 
 .custom-switch input:checked + .slider:before {

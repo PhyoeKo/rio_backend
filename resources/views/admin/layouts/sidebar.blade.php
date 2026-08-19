@@ -3,15 +3,9 @@
     <li class="nav-item nav-profile">
       <div class="nav-link">
         <div class="user-wrapper">
-          <div class="">
-            <img class="avatar-lg" src="{{ asset('assets/images/logo.png') }}" alt="profile image"> </div>
-          {{-- <div class="text-wrapper">
-            <p class="profile-name">{{ Auth::user()->name }}</p>
-            <div>
-              <small class="designation text-muted">{{ Auth::user()->role->name }}</small>
-              <span class="status-indicator online"></span>
-            </div>
-          </div> --}}
+          <div class="w-100 text-center py-2">
+            <img class="admin-brand-logo" src="{{ asset('assets/images/logo.png') }}" alt="90Mins Sport" style="height: 56px; width: auto; max-width: 100%; object-fit: contain; border-radius: 0;"> 
+          </div>
         </div>
         {{-- <button class="btn btn-success btn-block">New Project
           <i class="mdi mdi-plus"></i>
@@ -73,6 +67,14 @@
       <a class="nav-link" href="{{ route('blogs.index') }}">
         <i class="menu-icon fa fa-newspaper-o"></i>
         <span class="menu-title">Manage Blog</span>
+      </a>
+    </li>
+
+    <!-- Blog Categories management -->
+    <li class="nav-item {{ active_segment(2, 'blog-categories') }}">
+      <a class="nav-link" href="{{ route('blog-categories.index') }}">
+        <i class="menu-icon fa fa-tags"></i>
+        <span class="menu-title">Blog Categories</span>
       </a>
     </li>
 

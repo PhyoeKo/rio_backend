@@ -17,7 +17,8 @@ class BlogController extends Controller
 
     public function index()
     {
-        $res = $this->blogService->index();
+        $categoryId = request()->query('category_id');
+        $res = $this->blogService->index($categoryId);
         return resSuccess(new BlogCollection($res));
     }
 

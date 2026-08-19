@@ -58,6 +58,15 @@
                 @endcomponent
 
                 <div class="form-group">
+                  <label>Category *</label>
+                  <select name="blog_category_id" class="form-control" required>
+                    @foreach($categories as $category)
+                      <option value="{{ $category->id }}" {{ $blog->blog_category_id == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                    @endforeach
+                  </select>
+                </div>
+
+                <div class="form-group">
                   <label>Body Description *</label>
                   <textarea class="form-control" id="summernote" name="body" style="border: none;" required>{{ $blog->body }}</textarea>
                 </div>
