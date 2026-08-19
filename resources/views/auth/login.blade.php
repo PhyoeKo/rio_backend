@@ -7,7 +7,7 @@
       <div class="col-lg-4 mx-auto">
         <div class="auto-form-wrapper">
           <div class="text-center mb-4">
-            <img src="{{ asset('assets/images/logo.png') }}" alt="FIB Sports" style="height: 64px; width: auto; max-width: 100%; object-fit: contain;">
+            <img src="{{ asset('assets/images/logo.png') }}?v=2" alt="FIB Sports" style="height: 64px; width: auto; max-width: 100%; object-fit: contain;">
           </div>
           <form method="POST" action="{{ route('login') }}">
             @csrf

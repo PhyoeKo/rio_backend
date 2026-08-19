@@ -4,7 +4,7 @@
       <div class="nav-link">
         <div class="user-wrapper">
           <div class="w-100 text-center py-2">
-            <img class="admin-brand-logo" src="{{ asset('assets/images/logo.png') }}" alt="FIB Sports" style="height: 56px; width: auto; max-width: 100%; object-fit: contain; border-radius: 0;">
+            <img class="admin-brand-logo" src="{{ asset('assets/images/logo.png') }}?v=2" alt="FIB Sports" style="height: 56px; width: auto; max-width: 100%; object-fit: contain; border-radius: 0;">
           </div>
         </div>
         {{-- <button class="btn btn-success btn-block">New Project
