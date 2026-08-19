@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/demo_1/style.css') }}">
     <!-- End Layout styles -->
     <link rel="stylesheet" href="{{ asset('assets/css/my.css') }}">
-    <link rel="shortcut icon" href="{{ asset('assets/images/favicon.svg') }}" /> </head>
+    <link rel="shortcut icon" href="{{ asset('assets/images/favicon.png') }}" /> </head>
     <title>FIB Sports</title>
 </head>
 <body class="body">
