@@ -52,6 +52,7 @@ class AdsController extends Controller
             $data['image'] = Storage::putFileAs('ads', $request->file('image'), Str::uuid().'.jpg', ['visibility' => 'public']);
         }
         $data['status'] = $request->has('status') ? 1 : 0;
+        $data['is_skippable'] = $request->has('is_skippable') ? 1 : 0;
         Ads::create($data);
 
         return redirect()->route('ads.index');
@@ -92,6 +93,7 @@ class AdsController extends Controller
             $data['image'] = Storage::putFileAs('ads', $request->file('image'), Str::uuid().'.jpg', ['visibility' => 'public']);
         }
         $data['status'] = $request->has('status') ? 1 : 0;
+        $data['is_skippable'] = $request->has('is_skippable') ? 1 : 0;
         $ads->update($data);
 
         return redirect()->route('ads.index');
