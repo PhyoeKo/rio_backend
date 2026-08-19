@@ -76,6 +76,17 @@
                   </div>
                 </div>
 
+                <div class="form-group mb-4">
+                  <label style="display: block; font-weight: 600; margin-bottom: 8px;">Skip Enable / Disable</label>
+                  <div class="d-flex align-items-center">
+                    <label class="custom-switch" style="margin-right: 12px;">
+                      <input type="checkbox" name="is_skippable" checked value="1">
+                      <span class="slider"></span>
+                    </label>
+                    <span style="font-size: 14px; color: #64748b;">Allow users to skip this ad after 5 seconds</span>
+                  </div>
+                </div>
+
                 <input class="btn btn-success" type="submit" value="Save"> 
               </fieldset>
             </form>

@@ -27,6 +27,7 @@ class UpdateAdsRequest extends FormRequest
             'video_url' => 'nullable|file|mimetypes:video/mp4',
             'video_duration' => 'nullable',
             'status' => 'nullable',
+            'is_skippable' => 'nullable',
             'description' => 'nullable'
         ];
     }
