@@ -7,7 +7,7 @@
       <div class="col-lg-4 mx-auto">
         <div class="auto-form-wrapper">
           <div class="text-center mb-4">
-            <img src="{{ asset('assets/images/logo.png') }}" alt="90Mins Sport" style="height: 64px; width: auto; max-width: 100%; object-fit: contain;">
+            <img src="{{ asset('assets/images/logo.svg') }}" alt="FIB Sports" style="height: 64px; width: auto; max-width: 100%; object-fit: contain;">
           </div>
           <form method="POST" action="{{ route('login') }}">
             @csrf
@@ -65,7 +65,7 @@
           
         </ul>
         <p class="footer-text text-center">Copyright © {{ date('Y') }} </p>
-        <p class="footer-text text-center">90Mins Sport,</p>
+        <p class="footer-text text-center">FIB Sports,</p>
         <p class="footer-text text-center">All Right Reserved.</p>
       </div>
     </div>
