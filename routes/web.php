@@ -34,7 +34,7 @@ Route::get('/admin', function () {
 
 Route::get('/', [HomeController::class,'index'])->name('home');
 
-Route::prefix(config('app.admin_prefix'))->group(function ()
+Route::prefix(config('app.admin_prefix'))->middleware(['throttle:100,1'])->group(function ()
 {
 	Auth::routes(['register' => false, 'reset' => false]);
 
