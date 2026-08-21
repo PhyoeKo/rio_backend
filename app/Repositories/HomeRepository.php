@@ -97,6 +97,12 @@ class HomeRepository
         $setting = Cache::remember('home_setting', 300, function () {
             return \App\Models\Setting::first();
         });
+        
+        $apiProvider = $setting->api_provider ?? 'htay';
+        if ($apiProvider === 'readerhub') {
+            return $this->fetchReaderHubMatchesFresh();
+        }
+
         $apiKey = !empty($setting->htay_api_key) ? $setting->htay_api_key : 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4';
 
         $liveMatches = [];
@@ -208,6 +214,81 @@ class HomeRepository
             }
         } catch (\Exception $e) {
             \Log::error('Error fetching Htay matches: ' . $e->getMessage());
+        }
+
+        return [
+            'live' => $liveMatches,
+            'upcoming' => $upcomingMatches,
+        ];
+    }
+
+    private function fetchReaderHubMatchesFresh()
+    {
+        $liveMatches = [];
+        $upcomingMatches = [];
+
+        try {
+            $response = Http::timeout(30)->get('https://readerhub.x10.mx/Dashboard/proxy.php?key=d5656ce6e41ce042654c97508448b9a8');
+            
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                if (isset($data['football_sources']) && is_array($data['football_sources'])) {
+                    foreach ($data['football_sources'] as $source) {
+                        if (isset($source['data']) && is_array($source['data'])) {
+                            foreach ($source['data'] as $league) {
+                                if (isset($league['matches']) && is_array($league['matches'])) {
+                                    foreach ($league['matches'] as $m) {
+                                        $liveLinks = [];
+                                        foreach ($m['links'] ?? [] as $link) {
+                                            $url = $link['url'] ?? '';
+                                            if (str_contains(strtolower($url), '.m3u8')) {
+                                                $liveLinks[] = [
+                                                    'name' => $link['name'] ?? '',
+                                                    'url' => $url
+                                                ];
+                                            }
+                                        }
+                                        $formattedMatch = [
+                                            'id' => $m['id'],
+                                            'live' => !empty($m['is_live']) ? 1 : 0,
+                                            'startedTime' => $m['start_at'] ?? '',
+                                            'teamA' => [
+                                                'name' => $m['home_team']['name'] ?? '',
+                                                'logo' => $m['home_team']['logo_url'] ?? ''
+                                            ],
+                                            'teamB' => [
+                                                'name' => $m['away_team']['name'] ?? '',
+                                                'logo' => $m['away_team']['logo_url'] ?? ''
+                                            ],
+                                            'league' => [
+                                                'name' => $league['name'] ?? '',
+                                                'image' => $league['logo_url'] ?? ''
+                                            ],
+                                            'score' => [
+                                                'teamA' => null,
+                                                'teamb' => null
+                                            ],
+                                            'liveLinks' => $liveLinks,
+                                            'highlights' => [],
+                                            'replayLinks' => [],
+                                            'summary' => null
+                                        ];
+
+                                        if (!empty($m['is_live'])) {
+                                            $liveMatches[] = $formattedMatch;
+                                        } else {
+                                            $upcomingMatches[] = $formattedMatch;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('Error fetching ReaderHub matches: ' . $e->getMessage());
         }
 
         return [
