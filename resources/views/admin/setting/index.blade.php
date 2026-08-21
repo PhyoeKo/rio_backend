@@ -155,10 +155,29 @@
                             </div>
                           </div>
 
-                          <!-- Htay API -->
+                          <!-- Match API Configuration -->
                           <div class="col-12 mb-4 mt-4">
-                            <h5 class="font-weight-bold">Htay API Configuration</h5>
+                            <h5 class="font-weight-bold">Match API Configuration</h5>
                             <hr style="border-top: 1px solid #4f5b73;"/>
+                            <div class="row review mt-3">
+                                <div class="col-2">
+                                    API Provider
+                                </div>
+                                <div class="col-10 setting-radio-layout">
+                                    <div class="form-check">
+                                        <label class="form-check-label">
+                                            <input type="radio" class="form-check-input" name="api_provider" id="api_provider_htay" value="htay" @if(($data->api_provider ?? 'htay') == 'htay') checked @endif>
+                                            HtayAPI
+                                        </label>
+                                    </div>
+                                    <div class="form-check ml-3">
+                                        <label class="form-check-label">
+                                            <input type="radio" class="form-check-input" name="api_provider" id="api_provider_readerhub" value="readerhub" @if(($data->api_provider ?? 'htay') == 'readerhub') checked @endif>
+                                            ReaderHub
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="row review mt-3">
                                 <div class="col-2">
                                     Htay API Key
