@@ -110,19 +110,19 @@ class HomeRepository
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'server',
                     ])
-                    ->timeout(8)
+                    ->timeout(15)
                     ->get('https://htayapi.com/football/unified/live'),
                 $pool->as('upcoming')
                     ->withHeaders([
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'web',
                     ])
-                    ->timeout(8)
+                    ->timeout(15)
                     ->get('https://htayapi.com/football/unified/comingsoon'),
             ]);
 
             // Process live matches
-            if (isset($responses['live']) && $responses['live']->successful()) {
+            if (isset($responses['live']) && !($responses['live'] instanceof \Throwable) && $responses['live']->successful()) {
                 $rawMatches = $responses['live']->json()['matches'] ?? [];
                 foreach ($rawMatches as $m) {
                     $liveLinks = [];
@@ -176,7 +176,7 @@ class HomeRepository
             }
 
             // Process upcoming matches
-            if (isset($responses['upcoming']) && $responses['upcoming']->successful()) {
+            if (isset($responses['upcoming']) && !($responses['upcoming'] instanceof \Throwable) && $responses['upcoming']->successful()) {
                 $rawMatches = $responses['upcoming']->json()['matches'] ?? [];
                 foreach ($rawMatches as $m) {
                     $upcomingMatches[] = [

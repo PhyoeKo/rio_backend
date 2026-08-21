@@ -41,6 +41,6 @@ class HomeController extends Controller
             'ip_address' => request()->ip()
         ]);
         
-        return resSuccess(null, 'Click logged successfully.');
+        return resSuccess(null, 200, 'Click logged successfully.');
     }
 }
