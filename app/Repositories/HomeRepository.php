@@ -46,15 +46,15 @@ class HomeRepository
             return \App\Models\Setting::first();
         });
 
-        // Fetch HtayAPI matches with 60-second cache (live data changes frequently)
-        $htayData = $this->fetchHtayMatchesCached();
+        // Fetch API matches with 60-second cache (live data changes frequently)
+        $matchData = $this->fetchMatchesCached();
 
         $data = [
             'htayApiKey' => !empty($setting->htay_api_key) ? $setting->htay_api_key : 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
             'banners' => new BannerCollection($banners),
             'leagues' => new LeagueCollection($leagues),
-            'nowPlayingMatches' => $htayData['live'],
-            'upComingMatches' => $htayData['upcoming'],
+            'nowPlayingMatches' => $matchData['live'],
+            'upComingMatches' => $matchData['upcoming'],
             'liveChannels' => new ChannelCollection($channels),
             'latestNews' => new BlogNoPaginateCollection($blogs),
             'floatingButtons' => [
@@ -82,14 +82,41 @@ class HomeRepository
     }
 
     /**
-     * Fetch live + upcoming matches from HtayAPI with 60-second caching.
-     * Both API calls run concurrently via Http::pool().
+     * Fetch live + upcoming matches from dynamic API with 60-second caching.
      */
-    private function fetchHtayMatchesCached()
+    private function fetchMatchesCached()
     {
-        return Cache::remember('htay_matches', 60, function () {
-            return $this->fetchHtayMatchesFresh();
+        $setting = Cache::remember('home_setting', 300, function () {
+            return \App\Models\Setting::first();
         });
+        $provider = $setting->api_provider ?? 'htay';
+        $cacheKey = 'api_matches_' . $provider;
+        $backupCacheKey = $cacheKey . '_backup';
+
+        $matches = Cache::get($cacheKey);
+
+        if (!$matches) {
+            try {
+                if ($provider === 'readerhub') {
+                    $matches = $this->fetchReaderHubMatchesFresh();
+                } else {
+                    $matches = $this->fetchHtayMatchesFresh();
+                }
+
+                if (!empty($matches['live']) || !empty($matches['upcoming'])) {
+                    Cache::put($cacheKey, $matches, 60); // Cache for 60s
+                    Cache::put($backupCacheKey, $matches, 3600); // Keep stale backup for 1 hour
+                } else {
+                    // API succeeded but returned 0 matches, or failed. Use backup if available.
+                    $matches = Cache::get($backupCacheKey, ['live' => [], 'upcoming' => []]);
+                }
+            } catch (\Exception $e) {
+                \Log::error("Error fetching matches for provider {$provider}: " . $e->getMessage());
+                $matches = Cache::get($backupCacheKey, ['live' => [], 'upcoming' => []]);
+            }
+        }
+
+        return $matches;
     }
 
     private function fetchHtayMatchesFresh()
@@ -97,12 +124,6 @@ class HomeRepository
         $setting = Cache::remember('home_setting', 300, function () {
             return \App\Models\Setting::first();
         });
-        
-        $apiProvider = $setting->api_provider ?? 'htay';
-        if ($apiProvider === 'readerhub') {
-            return $this->fetchReaderHubMatchesFresh();
-        }
-
         $apiKey = !empty($setting->htay_api_key) ? $setting->htay_api_key : 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4';
 
         $liveMatches = [];
@@ -116,19 +137,19 @@ class HomeRepository
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'server',
                     ])
-                    ->timeout(15)
+                    ->timeout(8)
                     ->get('https://htayapi.com/football/unified/live'),
                 $pool->as('upcoming')
                     ->withHeaders([
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'web',
                     ])
-                    ->timeout(15)
+                    ->timeout(8)
                     ->get('https://htayapi.com/football/unified/comingsoon'),
             ]);
 
             // Process live matches
-            if (isset($responses['live']) && !($responses['live'] instanceof \Throwable) && $responses['live']->successful()) {
+            if (isset($responses['live']) && $responses['live']->successful()) {
                 $rawMatches = $responses['live']->json()['matches'] ?? [];
                 foreach ($rawMatches as $m) {
                     $liveLinks = [];
@@ -182,7 +203,7 @@ class HomeRepository
             }
 
             // Process upcoming matches
-            if (isset($responses['upcoming']) && !($responses['upcoming'] instanceof \Throwable) && $responses['upcoming']->successful()) {
+            if (isset($responses['upcoming']) && $responses['upcoming']->successful()) {
                 $rawMatches = $responses['upcoming']->json()['matches'] ?? [];
                 foreach ($rawMatches as $m) {
                     $upcomingMatches[] = [
@@ -228,7 +249,7 @@ class HomeRepository
         $upcomingMatches = [];
 
         try {
-            $response = Http::timeout(30)->get('https://readerhub.x10.mx/Dashboard/proxy.php?key=d5656ce6e41ce042654c97508448b9a8');
+            $response = Http::timeout(20)->get('https://readerhub.x10.mx/Dashboard/proxy.php?key=d5656ce6e41ce042654c97508448b9a8');
             
             if ($response->successful()) {
                 $data = $response->json();
@@ -236,20 +257,38 @@ class HomeRepository
                 if (isset($data['football_sources']) && is_array($data['football_sources'])) {
                     foreach ($data['football_sources'] as $source) {
                         if (isset($source['data']) && is_array($source['data'])) {
-                            foreach ($source['data'] as $league) {
-                                if (isset($league['matches']) && is_array($league['matches'])) {
-                                    foreach ($league['matches'] as $m) {
+                            foreach ($source['data'] as $leagueData) {
+                                $league = [
+                                    'name' => $leagueData['name'] ?? '',
+                                    'image' => $leagueData['logo_url'] ?? ''
+                                ];
+
+                                if (isset($leagueData['matches']) && is_array($leagueData['matches'])) {
+                                    foreach ($leagueData['matches'] as $m) {
                                         $liveLinks = [];
-                                        foreach ($m['links'] ?? [] as $link) {
-                                            $url = $link['url'] ?? '';
-                                            if (str_contains(strtolower($url), '.m3u8')) {
-                                                $liveLinks[] = [
-                                                    'name' => $link['name'] ?? '',
-                                                    'url' => $url
-                                                ];
+                                        if (isset($m['links']) && is_array($m['links'])) {
+                                            foreach ($m['links'] as $link) {
+                                                if (!empty($link['url'])) {
+                                                    $liveLinks[] = [
+                                                        'name' => $link['name'] ?? 'Stream',
+                                                        'url' => $link['url'],
+                                                        'drm_type' => $link['drm_type'] ?? null,
+                                                        'license_key' => $link['license_key'] ?? null
+                                                    ];
+                                                }
                                             }
                                         }
-                                        $formattedMatch = [
+
+                                        $scoreStr = $m['score'] ?? null;
+                                        $teamAScore = null;
+                                        $teamBScore = null;
+                                        if (is_string($scoreStr) && strpos($scoreStr, '-') !== false) {
+                                            $parts = explode('-', $scoreStr);
+                                            $teamAScore = trim($parts[0]);
+                                            $teamBScore = trim($parts[1]);
+                                        }
+
+                                        $matchData = [
                                             'id' => $m['id'],
                                             'live' => !empty($m['is_live']) ? 1 : 0,
                                             'startedTime' => $m['start_at'] ?? '',
@@ -261,13 +300,10 @@ class HomeRepository
                                                 'name' => $m['away_team']['name'] ?? '',
                                                 'logo' => $m['away_team']['logo_url'] ?? ''
                                             ],
-                                            'league' => [
-                                                'name' => $league['name'] ?? '',
-                                                'image' => $league['logo_url'] ?? ''
-                                            ],
+                                            'league' => $league,
                                             'score' => [
-                                                'teamA' => null,
-                                                'teamb' => null
+                                                'teamA' => $teamAScore,
+                                                'teamb' => $teamBScore
                                             ],
                                             'liveLinks' => $liveLinks,
                                             'highlights' => [],
@@ -276,9 +312,9 @@ class HomeRepository
                                         ];
 
                                         if (!empty($m['is_live'])) {
-                                            $liveMatches[] = $formattedMatch;
+                                            $liveMatches[] = $matchData;
                                         } else {
-                                            $upcomingMatches[] = $formattedMatch;
+                                            $upcomingMatches[] = $matchData;
                                         }
                                     }
                                 }
