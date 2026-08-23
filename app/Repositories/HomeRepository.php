@@ -131,12 +131,15 @@ class HomeRepository
 
         try {
             // Run both API calls concurrently
+            // Force IPv4 resolution: HtayAPI's IP allowlist only covers our server's IPv4
+            // address, but the server prefers IPv6 by default which gets blocked (403).
             $responses = Http::pool(fn ($pool) => [
                 $pool->as('live')
                     ->withHeaders([
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'server',
                     ])
+                    ->withOptions(['force_ip_resolve' => 'v4'])
                     ->timeout(8)
                     ->get('https://htayapi.com/football/unified/live'),
                 $pool->as('upcoming')
@@ -144,6 +147,7 @@ class HomeRepository
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'web',
                     ])
+                    ->withOptions(['force_ip_resolve' => 'v4'])
                     ->timeout(8)
                     ->get('https://htayapi.com/football/unified/comingsoon'),
             ]);

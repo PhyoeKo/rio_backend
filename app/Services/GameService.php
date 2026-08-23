@@ -34,7 +34,7 @@ class GameService
             $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'X-HtayApi-Key' => $apiKey,
                 'X-HtayApi-Platform' => 'server',
-            ])->timeout(5)->get('https://htayapi.com/football/unified/live');
+            ])->withOptions(['force_ip_resolve' => 'v4'])->timeout(5)->get('https://htayapi.com/football/unified/live');
 
             if ($response->successful()) {
                 $rawMatches = $response->json()['matches'] ?? [];
@@ -54,7 +54,7 @@ class GameService
             $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'X-HtayApi-Key' => $apiKey,
                 'X-HtayApi-Platform' => 'web',
-            ])->timeout(5)->get('https://htayapi.com/football/unified/comingsoon');
+            ])->withOptions(['force_ip_resolve' => 'v4'])->timeout(5)->get('https://htayapi.com/football/unified/comingsoon');
 
             if ($response->successful()) {
                 $rawMatches = $response->json()['matches'] ?? [];
