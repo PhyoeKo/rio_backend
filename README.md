@@ -1,66 +1,67 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RIO Live Sports Streaming - Backend Admin & API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This is the Laravel-powered backend for the RIO Live Sports Streaming platform. It serves as both a high-performance REST API for the React web and mobile clients, and a full-featured admin dashboard for managing streams, banners, ads, and user data.
 
-## About Laravel
+## Key Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **High-Performance Unified API:** The API serves cached, unified payloads to the React client, including consolidated schedules from external 3rd-party live data providers (like HtayAPI) and locally managed live streams.
+- **Advanced Concurrency Management:** Built to handle over 1000+ concurrent viewers per stream. Implements a highly optimized lightweight Heartbeat API that pings every 20 seconds, ensuring database connection pools remain stable under massive load.
+- **Admin Dashboard:** A robust server-side rendered blade dashboard for content administrators to easily manage Live Channels, splash screen Ads, slider Banners, and configuration settings.
+- **File System Abstraction:** Direct management of uploaded ad and banner media, carefully integrated to seamlessly expose public URLs out of Laravel's secure storage.
+- **Automated Deployments:** Built-in bash and expect scripts specifically configured for frictionless deployments from local dev environments to the production Debian server.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Framework:** Laravel 10 (PHP 8.x)
+- **Database:** MySQL
+- **Web Server:** Nginx 
+- **Caching & Optimization:** Integrated route and config caching for production scaling.
+- **Security:** CSRF protection for internal admin tools, and robust API endpoints that handle high load cleanly behind Cloudflare.
 
-## Learning Laravel
+## Production Server Setup & Deployment
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 1. Prerequisites
+- PHP 8.1+
+- Composer
+- MySQL 8.x or MariaDB
+- Nginx
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 2. Local Installation
+Clone the repository:
+```bash
+git clone https://github.com/PhyoeKo/rio_backend.git
+cd rio_backend
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Install dependencies:
+```bash
+composer install
+```
 
-## Laravel Sponsors
+Configure your environment:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+*(Update your `.env` with your local database credentials).*
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+Run migrations:
+```bash
+php artisan migrate
+```
 
-### Premium Partners
+Link storage (Critical for media uploads):
+```bash
+php artisan storage:link
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+### 3. Key Server Specifications
+The production server for this application (`admin.fibcast.com`) is hosted on a Debian 12 environment with specific Nginx configurations designed to handle concurrent API polling. 
 
-## Contributing
+**Nginx Conf Highlights:**
+- The Document Root is pointed directly at `/var/www/html/rio_backend/public`.
+- Special rules are configured to serve storage symbolic links securely.
+- Cross-Origin Resource Sharing (CORS) is enabled to support external frontend domains.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4. Handling Stream Connections
+The backend has specifically been decoupled from acting as a "CORS proxy" for video streams to drastically reduce bandwidth consumption. Video streams (HLS/M3U8) are requested directly by the client from the streaming media servers (e.g., `stream.fibcast.com`), allowing this Laravel backend to focus purely on API data and connection coordination. 
