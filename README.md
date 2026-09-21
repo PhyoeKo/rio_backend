@@ -1,6 +1,6 @@
-# RIO Live Sports Streaming - Backend Admin & API
+# FIB Live Sports Streaming - Backend Admin & API
 
-This is the Laravel-powered backend for the RIO Live Sports Streaming platform. It serves as both a high-performance REST API for the React web and mobile clients, and a full-featured admin dashboard for managing streams, banners, ads, and user data.
+This is the Laravel-powered backend for the FIB Live Sports Streaming platform. It serves as both a high-performance REST API for the React web and mobile clients, and a full-featured admin dashboard for managing streams, banners, ads, and user data.
 
 ## Key Features
 
