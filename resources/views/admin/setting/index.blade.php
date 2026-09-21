@@ -155,6 +155,32 @@
                             </div>
                           </div>
 
+                          <!-- API Provider -->
+                          <div class="col-12 mb-2 mt-4">
+                            <h5 class="font-weight-bold">Football API Provider</h5>
+                            <hr style="border-top: 1px solid #4f5b73;"/>
+                            <div class="row review mt-3">
+                                <div class="col-2">
+                                    Provider Selection
+                                </div>
+                                <div class="col-10 setting-radio-layout">
+                                    <div class="form-check">
+                                        <label class="form-check-label">
+                                            <input type="radio" class="form-check-input" name="api_provider" value="htay" @if(($data->api_provider ?? 'htay') == 'htay') checked @endif>
+                                            Htay API (Default)
+                                        </label>
+                                    </div>
+                                    <div class="form-check ml-3">
+                                        <label class="form-check-label">
+                                            <input type="radio" class="form-check-input" name="api_provider" value="readerhub" @if(($data->api_provider ?? 'htay') == 'readerhub') checked @endif>
+                                            ReaderHub API
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted mt-1 d-block w-100">Select which API to fetch football matches from.</small>
+                                </div>
+                            </div>
+                          </div>
+
                           <!-- Htay API -->
                           <div class="col-12 mb-4 mt-4">
                             <h5 class="font-weight-bold">Htay API Configuration</h5>

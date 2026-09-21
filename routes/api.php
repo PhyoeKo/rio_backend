@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\AdsController;
 use App\Http\Controllers\Api\ChannelController;
+use App\Http\Controllers\Api\StreamProxyController;
 use App\Http\Controllers\Api\BlogCategoryController;
 use App\Http\Middleware\Authorize;
 
@@ -27,4 +28,8 @@ use App\Http\Middleware\Authorize;
     Route::post('banners/{id}/click', [HomeController::class, 'clickBanner']);
     Route::get('live-channel', [ChannelController::class, 'index']);
     Route::post('channels/{id}/click', [ChannelController::class, 'clickChannel']);
+    Route::post('channels/{id}/join', [ChannelController::class, 'join']);
+    Route::post('channels/{id}/heartbeat', [ChannelController::class, 'heartbeat']);
+    Route::post('channels/{id}/leave', [ChannelController::class, 'leave']);
+    Route::get('stream-proxy', [StreamProxyController::class, 'proxy'])->withoutMiddleware('throttle:api');
 // });

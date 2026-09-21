@@ -1,11 +1,17 @@
 <?php
-namespace App\Models;
-
-require 'vendor/autoload.php';
-$app = require_once 'bootstrap/app.php';
-$kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
+require __DIR__.'/vendor/autoload.php';
+$app = require_once __DIR__.'/bootstrap/app.php';
+$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
-\App\Models\ClickLog::where('item_name', 'Untitled Ads')->update(['item_name' => 'Entry Ads']);
-\App\Models\ClickLog::where('item_name', 'Untitled Banner')->update(['item_name' => 'Leaderboard Ads']);
-echo "Database updated successfully.\n";
+$ad = \App\Models\Ads::first();
+if ($ad) {
+    $ad->update(['image' => 'ads/ad26c0d9-e5c5-45e0-a8d7-66b01a1f967e.jpg']);
+    echo "Updated Ads\n";
+}
+
+$banner = \App\Models\Banner::first();
+if ($banner) {
+    $banner->update(['image' => 'banners/54ffccc3-a890-4d46-bac4-dfe3158146b5.jpg']);
+    echo "Updated Banner\n";
+}

@@ -25,53 +25,50 @@ class GameService
 
     public function showHtayMatch($id)
     {
-        $setting = \App\Models\Setting::first();
-        $apiKey = $setting->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4';
+        // 1. Check in cached Live matches
+        $rawLiveMatches = \Illuminate\Support\Facades\Cache::get('htay_live_matches', []);
+        foreach ($rawLiveMatches as $m) {
+            if (($m['id'] ?? '') === $id) {
+                return isset($m['teamA']) ? $m : $this->mapHtayMatch($m, 1);
+            }
+        }
 
-        // 1. Try to find in Live matches
-        try {
-            \Log::info('Htay API: Fetching target match details for ID ' . $id . ' from https://htayapi.com/football/unified/live');
-            $response = \Illuminate\Support\Facades\Http::withHeaders([
-                'X-HtayApi-Key' => $apiKey,
-                'X-HtayApi-Platform' => 'server',
-            ])->timeout(5)->get('https://htayapi.com/football/unified/live');
+        // 2. Check in cached Upcoming matches
+        $rawUpcoming = \Illuminate\Support\Facades\Cache::get('htay_upcoming_matches', []);
+        if (empty($rawUpcoming)) {
+            $rawUpcoming = \Illuminate\Support\Facades\Cache::get('htay_soon_matches', []);
+        }
+        foreach ($rawUpcoming as $m) {
+            if (($m['id'] ?? '') === $id) {
+                return isset($m['teamA']) ? $m : $this->mapHtayMatch($m, 0);
+            }
+        }
 
-            if ($response->successful()) {
-                $rawMatches = $response->json()['matches'] ?? [];
-                foreach ($rawMatches as $m) {
-                    if ($m['id'] === $id) {
-                        return $this->mapHtayMatch($m, 1);
+        // 3. Check in static home.json cache file (fastest disk fallback)
+        $staticPath = public_path('cache/home.json');
+        if (file_exists($staticPath)) {
+            $content = @file_get_contents($staticPath);
+            if ($content) {
+                $decoded = json_decode($content, true);
+                $homeMatches = array_merge(
+                    $decoded['result']['nowPlayingMatches'] ?? [],
+                    $decoded['result']['upComingMatches'] ?? []
+                );
+                foreach ($homeMatches as $m) {
+                    if (($m['id'] ?? '') === $id) {
+                        return $m;
                     }
                 }
             }
-        } catch (\Exception $e) {
-            \Log::error('Error fetching live Htay match detail: ' . $e->getMessage());
         }
 
-        // 2. Try to find in Coming Soon matches
-        try {
-            \Log::info('Htay API: Fetching target match details for ID ' . $id . ' from https://htayapi.com/football/unified/comingsoon');
-            $response = \Illuminate\Support\Facades\Http::withHeaders([
-                'X-HtayApi-Key' => $apiKey,
-                'X-HtayApi-Platform' => 'web',
-            ])->timeout(5)->get('https://htayapi.com/football/unified/comingsoon');
+        // 4. Synchronous API call removed to prevent server overload
+        // We rely entirely on the background cron job to populate the cache.
 
-            if ($response->successful()) {
-                $rawMatches = $response->json()['matches'] ?? [];
-                foreach ($rawMatches as $m) {
-                    if ($m['id'] === $id) {
-                        return $this->mapHtayMatch($m, 0);
-                    }
-                }
-            }
-        } catch (\Exception $e) {
-            \Log::error('Error fetching upcoming Htay match detail: ' . $e->getMessage());
-        }
-
-        // 3. Fallback to local mock data lookup (both live and upcoming)
+        // 5. Fallback to local mock data lookup
         $mockMatches = array_merge($this->getMockHtayMatches(), $this->getMockHtayUpcomingMatches());
         foreach ($mockMatches as $m) {
-            if ($m['id'] === $id) {
+            if (($m['id'] ?? '') === $id) {
                 return $m;
             }
         }
@@ -79,41 +76,57 @@ class GameService
         return null;
     }
 
+
     private function mapHtayMatch($m, $live)
     {
         $liveLinks = [];
-        if (isset($m['streamLinks']) && is_array($m['streamLinks'])) {
+
+        // Support new unified API format: streams[] array
+        if (isset($m['streams']) && is_array($m['streams'])) {
+            foreach ($m['streams'] as $stream) {
+                if (isset($stream['url'])) {
+                    $liveLinks[] = [
+                        'name' => $stream['name'] ?? 'Stream',
+                        'url'  => $stream['url']
+                    ];
+                }
+            }
+        }
+
+        // Fallback: support old v7 format: streamLinks{} object
+        if (empty($liveLinks) && isset($m['streamLinks']) && is_array($m['streamLinks'])) {
             foreach ($m['streamLinks'] as $key => $link) {
                 $liveLinks[] = [
                     'name' => $link['name'] ?? $key,
-                    'url' => $link['url'] ?? ''
+                    'url'  => $link['url'] ?? ''
                 ];
             }
         }
+
         return [
-            'id' => $m['id'],
-            'live' => $live,
+            'id'          => $m['id'],
+            'live'        => $live,
             'startedTime' => $m['time'] ?? '',
-            'teamA' => [
+            'teamA'       => [
                 'name' => $m['homeTeam']['name'] ?? '',
                 'logo' => $m['homeTeam']['logo'] ?? ''
             ],
-            'teamB' => [
+            'teamB'       => [
                 'name' => $m['awayTeam']['name'] ?? '',
                 'logo' => $m['awayTeam']['logo'] ?? ''
             ],
-            'league' => [
-                'name' => $m['league']['name'] ?? '',
+            'league'      => [
+                'name'  => $m['league']['name'] ?? '',
                 'image' => $m['league']['logo'] ?? ''
             ],
-            'score' => [
-                'teamA' => null,
-                'teamb' => null
+            'score'       => [
+                'teamA' => $m['homeTeam']['score'] ?? null,
+                'teamb' => $m['awayTeam']['score'] ?? null
             ],
-            'liveLinks' => $liveLinks,
-            'highlights' => [],
+            'liveLinks'   => $liveLinks,
+            'highlights'  => [],
             'replayLinks' => [],
-            'summary' => null
+            'summary'     => null
         ];
     }
 

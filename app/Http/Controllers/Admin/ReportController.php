@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\ClickLog;
 use App\Models\VisitLog;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 class ReportController extends Controller
 {
@@ -15,65 +16,84 @@ class ReportController extends Controller
      */
     public function index(Request $request)
     {
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
+        // Default to today if no dates are provided
+        $startDate = $request->input('start_date', now()->format('Y-m-d'));
+        $endDate = $request->input('end_date', now()->format('Y-m-d'));
         $logType = $request->input('log_type');
 
-        // 1. Calculate overall summary statistics
-        $clickStatQuery = ClickLog::query();
-        $visitStatQuery = VisitLog::query();
+        // Cache key based on filters
+        $cacheKey = "reports_data_{$startDate}_{$endDate}_{$logType}";
 
-        if ($startDate) {
-            $clickStatQuery->whereDate('created_at', '>=', $startDate);
-            $visitStatQuery->whereDate('visit_date', '>=', $startDate);
-        }
-        if ($endDate) {
-            $clickStatQuery->whereDate('created_at', '<=', $endDate);
-            $visitStatQuery->whereDate('visit_date', '<=', $endDate);
-        }
+        $cachedData = Cache::remember($cacheKey, 300, function () use ($startDate, $endDate, $logType) {
+            // 1. Calculate overall summary statistics
+            $clickStatQuery = ClickLog::query();
 
-        $stats = [
-            'unique_visitors' => (clone $visitStatQuery)->count(),
-            'ad_clicks' => (clone $clickStatQuery)->where('log_type', 'ad_click')->count(),
-            'ad_views' => (clone $clickStatQuery)->where('log_type', 'ad_view')->count(),
-            'banner_clicks' => (clone $clickStatQuery)->where('log_type', 'banner_click')->count(),
-            'channel_clicks' => (clone $clickStatQuery)->where('log_type', 'channel_click')->count(),
-        ];
+            if ($startDate) {
+                $clickStatQuery->whereDate('created_at', '>=', $startDate);
+            }
+            if ($endDate) {
+                $clickStatQuery->whereDate('created_at', '<=', $endDate);
+            }
 
-        // 2. Daily Unique Visitors
-        $dailyVisitors = (clone $visitStatQuery)
-            ->select('visit_date', DB::raw('count(*) as unique_visitors'))
-            ->groupBy('visit_date')
-            ->orderBy('visit_date', 'desc')
-            ->get();
+            // Using single query with aggregation for click stats to save DB roundtrips
+            $clickStats = (clone $clickStatQuery)
+                ->selectRaw('
+                    COUNT(DISTINCT ip_address) as unique_visitors,
+                    SUM(CASE WHEN log_type = "ad_click" THEN 1 ELSE 0 END) as ad_clicks,
+                    SUM(CASE WHEN log_type = "ad_view" THEN 1 ELSE 0 END) as ad_views,
+                    SUM(CASE WHEN log_type = "banner_click" THEN 1 ELSE 0 END) as banner_clicks,
+                    SUM(CASE WHEN log_type = "channel_click" THEN 1 ELSE 0 END) as channel_clicks
+                ')->first();
 
-        // 3. Ad & Event Performance Breakdown (Grouped by Date, log_type, item_name)
-        $adPerfQuery = ClickLog::query();
-        if ($startDate) {
-            $adPerfQuery->whereDate('created_at', '>=', $startDate);
-        }
-        if ($endDate) {
-            $adPerfQuery->whereDate('created_at', '<=', $endDate);
-        }
-        if ($logType) {
-            $adPerfQuery->where('log_type', $logType);
-        }
+            $stats = [
+                'unique_visitors' => $clickStats->unique_visitors ?? 0,
+                'ad_clicks' => $clickStats->ad_clicks ?? 0,
+                'ad_views' => $clickStats->ad_views ?? 0,
+                'banner_clicks' => $clickStats->banner_clicks ?? 0,
+                'channel_clicks' => $clickStats->channel_clicks ?? 0,
+            ];
 
-        $adPerformance = $adPerfQuery
-            ->select(
-                DB::raw('DATE(created_at) as date'),
-                'log_type',
-                'item_id',
-                'item_name',
-                DB::raw('count(*) as total_clicks'),
-                DB::raw('count(DISTINCT ip_address) as unique_visitors')
-            )
-            ->groupBy(DB::raw('DATE(created_at)'), 'log_type', 'item_id', 'item_name')
-            ->orderBy(DB::raw('DATE(created_at)'), 'desc')
-            ->orderBy('total_clicks', 'desc')
-            ->get();
+            // 2. Daily Unique Visitors
+            $dailyVisitors = (clone $clickStatQuery)
+                ->select(DB::raw('DATE(created_at) as visit_date'), DB::raw('count(DISTINCT ip_address) as unique_visitors'))
+                ->groupBy(DB::raw('DATE(created_at)'))
+                ->orderBy('visit_date', 'desc')
+                ->get();
 
-        // 4. Raw Logs List (Paginated)
+            // 3. Ad & Event Performance Breakdown (Grouped by Date, log_type, item_name)
+            $adPerfQuery = ClickLog::query();
+            if ($startDate) {
+                $adPerfQuery->whereDate('created_at', '>=', $startDate);
+            }
+            if ($endDate) {
+                $adPerfQuery->whereDate('created_at', '<=', $endDate);
+            }
+            if ($logType) {
+                $adPerfQuery->where('log_type', $logType);
+            }
+
+            $adPerformance = $adPerfQuery
+                ->select(
+                    DB::raw('DATE(created_at) as date'),
+                    'log_type',
+                    'item_id',
+                    'item_name',
+                    DB::raw('count(*) as total_clicks'),
+                    DB::raw('count(DISTINCT ip_address) as unique_visitors')
+                )
+                ->groupBy(DB::raw('DATE(created_at)'), 'log_type', 'item_id', 'item_name')
+                ->orderBy(DB::raw('DATE(created_at)'), 'desc')
+                ->orderBy('total_clicks', 'desc')
+                ->get();
+
+            return [
+                'stats' => $stats,
+                'dailyVisitors' => $dailyVisitors,
+                'adPerformance' => $adPerformance,
+            ];
+        });
+
+        // 4. Raw Logs List (Paginated) - Cannot be cached effectively due to pagination
         $logsQuery = ClickLog::query();
         if ($startDate) {
             $logsQuery->whereDate('created_at', '>=', $startDate);
@@ -87,12 +107,12 @@ class ReportController extends Controller
 
         $logs = $logsQuery->orderBy('created_at', 'desc')->paginate(20);
 
-        return view('admin.reports.index', compact(
-            'stats',
-            'dailyVisitors',
-            'adPerformance',
-            'logs'
-        ));
+        return view('admin.reports.index', [
+            'stats' => $cachedData['stats'],
+            'dailyVisitors' => $cachedData['dailyVisitors'],
+            'adPerformance' => $cachedData['adPerformance'],
+            'logs' => $logs
+        ]);
     }
 
     /**
@@ -116,16 +136,16 @@ class ReportController extends Controller
         ];
 
         if ($exportType === 'daily_visitors') {
-            $query = VisitLog::query();
+            $query = ClickLog::query();
             if ($startDate) {
-                $query->whereDate('visit_date', '>=', $startDate);
+                $query->whereDate('created_at', '>=', $startDate);
             }
             if ($endDate) {
-                $query->whereDate('visit_date', '<=', $endDate);
+                $query->whereDate('created_at', '<=', $endDate);
             }
 
-            $data = $query->select('visit_date', DB::raw('count(*) as unique_visitors'))
-                ->groupBy('visit_date')
+            $data = $query->select(DB::raw('DATE(created_at) as visit_date'), DB::raw('count(DISTINCT ip_address) as unique_visitors'))
+                ->groupBy(DB::raw('DATE(created_at)'))
                 ->orderBy('visit_date', 'desc')
                 ->get();
 

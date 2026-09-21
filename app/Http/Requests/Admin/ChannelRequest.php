@@ -25,6 +25,7 @@ class ChannelRequest extends FormRequest
             'image' => ($this->isMethod('POST') ? 'required' : 'nullable') . '|image|mimes:jpg,png,jpeg|max:10240',
             'name' => 'required|string',
             'url' => 'required',
+            'max_viewers' => 'nullable|integer|min:0',
         ];
     }
 }

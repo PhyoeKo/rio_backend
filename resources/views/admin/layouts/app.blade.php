@@ -23,7 +23,7 @@
     <!-- Layout styles -->
     <link rel="stylesheet" href="{{ asset('assets/css/demo_1/style.css') }}">
     <!-- End Layout styles -->
-    <link rel="stylesheet" href="{{ asset('assets/css/my.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/my.css') }}?v=2">
     <link rel="shortcut icon" href="{{ asset('assets/images/favicon.png') }}?v=2" />
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
   </head>

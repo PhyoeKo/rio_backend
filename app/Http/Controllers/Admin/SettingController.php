@@ -73,6 +73,7 @@ class SettingController extends Controller
             'btn3_telegram_id' => $data['btn3_telegram_id'] ?? $setting->btn3_telegram_id,
             'btn3_enabled' => isset($data['btn3_enabled']) ? (bool)$data['btn3_enabled'] : $setting->btn3_enabled,
             'htay_api_key' => $data['htay_api_key'] ?? $setting->htay_api_key ?? 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
+            'api_provider' => $data['api_provider'] ?? $setting->api_provider ?? 'htay',
         ]);
 
         \Illuminate\Support\Facades\Cache::forget('home_setting');

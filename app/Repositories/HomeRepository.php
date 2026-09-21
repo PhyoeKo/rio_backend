@@ -38,9 +38,8 @@ class HomeRepository
         $leagues = Cache::remember('home_leagues', 300, function () {
             return $this->leagueRepo->index();
         });
-        $channels = Cache::remember('home_channels', 300, function () {
-            return $this->channelRepo->index();
-        });
+        // Live channels: fetch directly so real-time active_viewers count is dynamic
+        $channels = $this->channelRepo->index();
 
         $setting = Cache::remember('home_setting', 300, function () {
             return \App\Models\Setting::first();
@@ -82,41 +81,25 @@ class HomeRepository
     }
 
     /**
-     * Fetch live + upcoming matches from dynamic API with 60-second caching.
+     * Return matches from server cache ONLY.
+     *
+     * The background command `php artisan htay:fetch` (runs every minute via scheduler)
+     * is responsible for fetching from HtayAPI and keeping the cache fresh.
+     *
+     * This method NEVER calls HtayAPI directly, so:
+     *  - User requests are always instant
+     *  - HtayAPI timeouts/failures NEVER cause 500 errors for users
+     *  - Even if HtayAPI is completely down, we return the last known data
      */
-    private function fetchMatchesCached()
+    private function fetchMatchesCached(): array
     {
-        $setting = Cache::remember('home_setting', 300, function () {
-            return \App\Models\Setting::first();
-        });
-        $provider = $setting->api_provider ?? 'htay';
-        $cacheKey = 'api_matches_' . $provider;
-        $backupCacheKey = $cacheKey . '_backup';
+        $live     = Cache::get(\App\Console\Commands\FetchHtayMatches::LIVE_KEY,     []);
+        $upcoming = Cache::get(\App\Console\Commands\FetchHtayMatches::UPCOMING_KEY, []);
 
-        $matches = Cache::get($cacheKey);
-
-        if (!$matches) {
-            try {
-                if ($provider === 'readerhub') {
-                    $matches = $this->fetchReaderHubMatchesFresh();
-                } else {
-                    $matches = $this->fetchHtayMatchesFresh();
-                }
-
-                if (!empty($matches['live']) || !empty($matches['upcoming'])) {
-                    Cache::put($cacheKey, $matches, 60); // Cache for 60s
-                    Cache::put($backupCacheKey, $matches, 3600); // Keep stale backup for 1 hour
-                } else {
-                    // API succeeded but returned 0 matches, or failed. Use backup if available.
-                    $matches = Cache::get($backupCacheKey, ['live' => [], 'upcoming' => []]);
-                }
-            } catch (\Exception $e) {
-                \Log::error("Error fetching matches for provider {$provider}: " . $e->getMessage());
-                $matches = Cache::get($backupCacheKey, ['live' => [], 'upcoming' => []]);
-            }
-        }
-
-        return $matches;
+        return [
+            'live'     => $live,
+            'upcoming' => $upcoming,
+        ];
     }
 
     private function fetchHtayMatchesFresh()
@@ -137,20 +120,25 @@ class HomeRepository
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'server',
                     ])
-                    ->timeout(8)
+                    ->timeout(10)
                     ->get('https://htayapi.com/football/unified/live'),
                 $pool->as('upcoming')
                     ->withHeaders([
                         'X-HtayApi-Key' => $apiKey,
                         'X-HtayApi-Platform' => 'web',
                     ])
-                    ->timeout(8)
+                    ->timeout(10)
                     ->get('https://htayapi.com/football/unified/comingsoon'),
             ]);
 
+            // CRITICAL FIX: Http::pool() returns a GuzzleHttp Exception object (not a Response)
+            // when a request fails/times out. We MUST check with instanceof before calling ->successful()
+            // to prevent "Call to undefined method ConnectException::successful()" crashes.
+
             // Process live matches
-            if (isset($responses['live']) && $responses['live']->successful()) {
-                $rawMatches = $responses['live']->json()['matches'] ?? [];
+            $liveResponse = $responses['live'] ?? null;
+            if ($liveResponse instanceof \Illuminate\Http\Client\Response && $liveResponse->successful()) {
+                $rawMatches = $liveResponse->json()['matches'] ?? [];
                 foreach ($rawMatches as $m) {
                     $liveLinks = [];
                     // New unified API uses streams[] array
@@ -200,11 +188,14 @@ class HomeRepository
                         'summary' => null
                     ];
                 }
+            } elseif (!($liveResponse instanceof \Illuminate\Http\Client\Response)) {
+                \Log::warning('Htay live API pool request failed (network/timeout): ' . ($liveResponse ? get_class($liveResponse) : 'null'));
             }
 
             // Process upcoming matches
-            if (isset($responses['upcoming']) && $responses['upcoming']->successful()) {
-                $rawMatches = $responses['upcoming']->json()['matches'] ?? [];
+            $upcomingResponse = $responses['upcoming'] ?? null;
+            if ($upcomingResponse instanceof \Illuminate\Http\Client\Response && $upcomingResponse->successful()) {
+                $rawMatches = $upcomingResponse->json()['matches'] ?? [];
                 foreach ($rawMatches as $m) {
                     $upcomingMatches[] = [
                         'id' => $m['id'],
@@ -232,6 +223,8 @@ class HomeRepository
                         'summary' => null
                     ];
                 }
+            } elseif (!($upcomingResponse instanceof \Illuminate\Http\Client\Response)) {
+                \Log::warning('Htay upcoming API pool request failed (network/timeout): ' . ($upcomingResponse ? get_class($upcomingResponse) : 'null'));
             }
         } catch (\Exception $e) {
             \Log::error('Error fetching Htay matches: ' . $e->getMessage());

@@ -14,6 +14,9 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('live:send')->everyMinute();
         $schedule->command('game:delete')->daily();
+        // Background fetch: pulls HtayAPI every minute and caches result.
+        // Frontend ALWAYS reads from cache — never calls HtayAPI directly.
+        $schedule->command('htay:fetch')->everyMinute();
     }
 
     /**

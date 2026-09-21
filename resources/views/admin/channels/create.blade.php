@@ -84,6 +84,17 @@
                   @slot('required', 'required')
                 @endcomponent
 
+                <div class="form-group row">
+                  <label for="max_viewers" class="col-sm-3 col-form-label">
+                    Max Concurrent Viewers <br>
+                    <small class="text-muted">(0 = အကန့်အသတ်မရှိ Unlimited)</small>
+                  </label>
+                  <div class="col-sm-9">
+                    <input type="number" min="0" class="form-control" id="max_viewers" name="max_viewers" value="{{ old('max_viewers', 0) }}" placeholder="e.g. 500 (0 for unlimited)">
+                    <small class="form-text text-muted">တပြိုင်နက်ကြည့်ရှုနိုင်မည့် အများဆုံးလူဦးရေ ကန့်သတ်ချက်။ ကန့်သတ်မထားလိုပါက 0 ထားပါ။</small>
+                  </div>
+                </div>
+
                 
 
                 {{-- @component('components.textbox')

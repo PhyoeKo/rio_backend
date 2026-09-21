@@ -86,6 +86,29 @@
                   @slot('required', 'required')
                 @endcomponent
 
+                <div class="form-group row">
+                  <label for="max_viewers" class="col-sm-3 col-form-label">
+                    Max Concurrent Viewers <br>
+                    <small class="text-muted">(0 = အကန့်အသတ်မရှိ Unlimited)</small>
+                  </label>
+                  <div class="col-sm-9">
+                    <div class="input-group">
+                      <input type="number" min="0" class="form-control" id="max_viewers" name="max_viewers" value="{{ old('max_viewers', $channel->max_viewers ?? 0) }}" placeholder="e.g. 500 (0 for unlimited)">
+                    </div>
+                    <div class="mt-2 d-flex align-items-center">
+                      <span class="badge badge-info p-2 mr-2">
+                        <i class="fa fa-users"></i> လက်ရှိ ကြည့်ရှုနေသူ (Active Viewers): <strong>{{ $channel->active_viewers }}</strong>
+                      </span>
+                      @if($channel->max_viewers > 0)
+                        <span class="badge {{ $channel->is_full ? 'badge-danger' : 'badge-success' }} p-2">
+                          {{ $channel->is_full ? 'Limit Reached (ပြည့်နေသည်)' : 'Available: ' . max(0, $channel->max_viewers - $channel->active_viewers) . ' slots left' }}
+                        </span>
+                      @endif
+                    </div>
+                    <small class="form-text text-muted">တပြိုင်နက်ကြည့်ရှုနိုင်မည့် အများဆုံးလူဦးရေ ကန့်သတ်ချက်။ ကန့်သတ်မထားလိုပါက 0 ထားပါ။</small>
+                  </div>
+                </div>
+
                 <input class="btn btn-success" type="submit" value="Save"> 
               </fieldset>
             </form>

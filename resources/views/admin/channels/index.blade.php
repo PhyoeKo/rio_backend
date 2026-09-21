@@ -72,6 +72,7 @@
                     <th>#</th>
                     <th>Image</th>
                     <th>Name</th>
+                    <th>Viewers</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -85,6 +86,16 @@
                       </div>
                     </td>
                     <td>{{ $item->name }}</td>
+                    <td>
+                      <span class="badge badge-info" style="font-size: 12px;">
+                        <i class="fa fa-users"></i> {{ $item->active_viewers }}
+                        @if($item->max_viewers > 0)
+                          / {{ $item->max_viewers }}
+                        @else
+                          (No Limit)
+                        @endif
+                      </span>
+                    </td>
                     <td>
                       <a href="{{ route('channels.show', $item) }}" class="btn btn-icons btn-light">
                         <span class="fa fa-eye fa-lg text-primary"></span>

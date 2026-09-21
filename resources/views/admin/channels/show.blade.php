@@ -32,6 +32,14 @@
                     <div class="col-md-12">
                         <p class="channel-url mt-1">{{ $channel->url }}</p>
                     </div>
+                    <div class="col-md-12 mb-3 text-center">
+                        <span class="badge badge-info p-2" style="font-size: 14px;">
+                            <i class="fa fa-users"></i> လက်ရှိ ကြည့်ရှုနေသူ (Active Viewers): <strong>{{ $channel->active_viewers }}</strong>
+                        </span>
+                        <span class="badge badge-secondary p-2" style="font-size: 14px;">
+                            ကန့်သတ်ချက် (Max Limit): <strong>{{ $channel->max_viewers > 0 ? $channel->max_viewers : 'အကန့်အသတ်မရှိ (Unlimited)' }}</strong>
+                        </span>
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col-md-4 offset-4 text-center">

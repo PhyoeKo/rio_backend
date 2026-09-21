@@ -110,6 +110,8 @@ if (! function_exists('split_daterange')) {
 }
 
 function resSuccess($data = null, $code = 200, $msg = 'success') {
+	// Defensive cast: prevent TypeError if a string is accidentally passed as $code
+	$code = is_int($code) ? $code : 200;
 	return response()->json([
 		"result" => $data,
 		"statusCode" => $code,
@@ -118,6 +120,7 @@ function resSuccess($data = null, $code = 200, $msg = 'success') {
 }
 
 function resNotFound($msg = 'Not Found', $code = 404) {
+	$code = is_int($code) ? $code : 404;
 	return response()->json([
 		"statusCode" => $code,
 		"message" => $msg,
@@ -125,6 +128,7 @@ function resNotFound($msg = 'Not Found', $code = 404) {
 }
 
 function resBadRequest($msg = 'Bad Request', $code = 400) {
+	$code = is_int($code) ? $code : 400;
 	return response()->json([
 		"statusCode" => $code,
 		"message" => $msg,

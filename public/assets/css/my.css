@@ -60,19 +60,19 @@
 }
 
 .btn-success, .btn-success:hover, .btn-success:focus, .btn-success:active, .btn-success.active {
-    background-color: #114e9f !important;
-    border-color: #114e9f !important;
+    background-color: #F57C00 !important;
+    border-color: #F57C00 !important;
     color: #ffffff !important;
 }
 
 .bg-success, .table thead tr.bg-success th, .table thead th {
-    background-color: #114e9f !important;
-    border-color: #114e9f !important;
+    background-color: #F57C00 !important;
+    border-color: #F57C00 !important;
     color: #ffffff !important;
 }
 
 .navbar.default-layout {
-    background: linear-gradient(120deg, #05346b, #114e9f) !important;
+    background: linear-gradient(120deg, #E65100, #F57C00) !important;
 }
 .navbar.default-layout .navbar-menu-wrapper .navbar-nav .nav-link,
 .navbar.default-layout .navbar-menu-wrapper .navbar-toggler,
@@ -83,14 +83,14 @@
 }
 
 .pagination .active .page-link {
-    background-color: #114e9f !important;
-    border-color: #114e9f !important;
+    background-color: #F57C00 !important;
+    border-color: #F57C00 !important;
     color: #ffffff !important;
 }
 
 .pagination .page-link:hover {
-    background-color: #114e9f !important;
-    border-color: #114e9f !important;
+    background-color: #F57C00 !important;
+    border-color: #F57C00 !important;
     color: #ffffff !important;
 }
 
@@ -195,8 +195,8 @@ body, html, .content-wrapper, .sidebar, .navbar {
 
 .quick-action-card:hover {
     transform: translateY(-5px) !important;
-    border-color: #114e9f !important;
-    box-shadow: 0 12px 24px rgba(17, 78, 159, 0.12) !important;
+    border-color: #F57C00 !important;
+    box-shadow: 0 12px 24px rgba(245, 124, 0, 0.12) !important;
 }
 
 .quick-action-card i {
@@ -226,8 +226,8 @@ body, html, .content-wrapper, .sidebar, .navbar {
 }
 
 .form-control:focus, input:focus, select:focus, textarea:focus {
-    border-color: #114e9f !important;
-    box-shadow: 0 0 0 3px rgba(17, 78, 159, 0.15) !important;
+    border-color: #F57C00 !important;
+    box-shadow: 0 0 0 3px rgba(245, 124, 0, 0.15) !important;
     outline: none !important;
 }
 
@@ -307,14 +307,14 @@ body, html, .content-wrapper, .sidebar, .navbar {
 }
 
 .btn-primary {
-    background-color: #114e9f !important;
-    border-color: #114e9f !important;
+    background-color: #F57C00 !important;
+    border-color: #F57C00 !important;
     color: #ffffff !important;
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    background-color: #05346b !important;
-    border-color: #05346b !important;
+    background-color: #E65100 !important;
+    border-color: #E65100 !important;
     color: #ffffff !important;
 }
 
@@ -369,16 +369,16 @@ body, html, .content-wrapper, .sidebar, .navbar {
 }
 
 .custom-switch input:checked + .slider {
-    background-color: #114e9f;
+    background-color: #F57C00;
 }
 
 /* Sidebar active item theme styling override */
 .sidebar .nav .nav-item.active {
-    border-left: 4px solid #114e9f;
+    border-left: 4px solid #F57C00;
 }
 .sidebar .nav .nav-item.active > .nav-link {
-    color: #114e9f !important;
-    background-color: rgba(17, 78, 159, 0.08) !important;
+    color: #F57C00 !important;
+    background-color: rgba(245, 124, 0, 0.08) !important;
 }
 
 .custom-switch input:checked + .slider:before {

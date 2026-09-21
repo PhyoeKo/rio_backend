@@ -24,9 +24,9 @@ class DashboardController extends Controller
         $totalAdClicks = \App\Models\Ads::sum('clicks');
 
         // Fetch last 10 days of visits
-        $last10DaysVisits = \App\Models\VisitLog::select('visit_date', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
-            ->where('visit_date', '>=', now()->subDays(9)->toDateString())
-            ->groupBy('visit_date')
+        $last10DaysVisits = \App\Models\ClickLog::select(\Illuminate\Support\Facades\DB::raw('DATE(created_at) as visit_date'), \Illuminate\Support\Facades\DB::raw('count(DISTINCT ip_address) as count'))
+            ->whereDate('created_at', '>=', now()->subDays(9)->toDateString())
+            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(created_at)'))
             ->orderBy('visit_date', 'asc')
             ->get();
 
