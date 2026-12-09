@@ -50,7 +50,6 @@ class HomeRepository
         $matchData = $this->fetchMatchesCached();
 
         $data = [
-            'htayApiKey' => !empty($setting->htay_api_key) ? $setting->htay_api_key : 'ClHpMUTsSXUtpgmc2pLEoWSfJtJlBVp4',
             'banners' => new BannerCollection($banners),
             'leagues' => new LeagueCollection($leagues),
             'nowPlayingMatches' => $matchData['live'],
